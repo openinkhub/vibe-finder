@@ -15,9 +15,9 @@ const DEFAULTS = {
   rules: {
     title_page: "{h1} | {brand}",
     title_post: "{title}",
-    title_max: 60,
+    title_max: 60, // checklist KPI-004: ~30–60 characters
     description_min: 120,
-    description_max: 158,
+    description_max: 160, // checklist KPI-005: ~120–160 characters
     excerpt_min: 120,
     canonical_self: true,
     index_all: true,

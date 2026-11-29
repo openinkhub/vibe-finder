@@ -1,4 +1,8 @@
-// The 65-point SEO checklist. Each check returns { status, value, msg, fix } where status is
+// The site's SEO checks, aligned with the Webpage SEO Checklist (Universal Master KPI Rulebook):
+// weights are the checklist's Default Weight, and PASS / WARNING / FAIL follow its rules. Fixed
+// numbers (title and description length, keyword density, word count, readability scores) are
+// editorial guides, so they warn rather than fail. KPI maps each check to its checklist row(s).
+// Each check returns { status, value, msg, fix } where status is
 // pass | warn | fail | na. Checks belong to a category that feeds one score:
 //   seo         – technical / on-page settings (auto-configure fixes these)
 //   content     – keywords, links, uniqueness, FAQ, entities (suggestions)
@@ -21,16 +25,18 @@ const GENERIC_ANCHORS = /^(click here|here|read more|more|learn more|this|link|g
 
 const CHECKS = [
   // ── Basics ──
-  C("page_name", "Page name", "seo", 1, false, (i) => (i.name ? pass(i.name) : fail("", "No page name"))),
-  C("publish_date", "Publish date", "seo", 1, true, (i) => (i.kind === "post" ? (i.date ? pass(i.date) : fail("", "No publish date", "Set a publish date")) : pass(i.date || "Static page", "Static page — dated by its last update"))),
+  C("page_name", "Page name", "seo", 2, false, (i) => (i.name ? pass(i.name) : fail("", "No page name"))),
+  C("publish_date", "Publish date", "seo", 2, true, (i) => (i.kind === "post" ? (i.date ? pass(i.date) : fail("", "No publish date", "Set a publish date")) : pass(i.date || "Static page", "Static page — dated by its last update"))),
   C("author", "Author", "seo", 2, true, (i) => (i.author ? pass(i.author) : fail("", "No author shown", "Show the author byline"))),
   C("seo_title", "SEO title", "seo", 5, true, (i) => {
     const t = i.meta.title, n = len(t);
     if (!t) return fail("", "Missing title tag", "Add an SEO title");
-    if (n > 60) return fail(`${n} chars`, `Too long (${n}); Google cuts titles after ~60 characters`, "Shorten to 60 characters or fewer");
+    const max = (i.ctx.rules && Number(i.ctx.rules.title_max)) || 60;
+    if (i.ctx.dupTitles[t] > 1) return fail(t, "Same title as another page", "Make the title unique");
+    if (i.keyphrase && T.keyphraseStats(t, i.keyphrase).count > 1) return fail(t, "Keyphrase repeated in the title (keyword stuffing)", "Use the keyphrase once");
+    if (n > max) return warn(`${n} chars`, `Long (${n}); Google may cut titles after ~${max} characters`, `Shorten to ${max} characters or fewer`);
     if (n < 30) return warn(`${n} chars`, `Short (${n}); 30–60 characters works best`, "Add the service and location");
     if (i.keyphrase && !has(t, i.keyphrase) && T.termCoverage(t, [i.keyphrase]).share < 0.75) return warn(t, "Keyphrase not in the title", "Start the title with the keyphrase");
-    if (i.ctx.dupTitles[t] > 1) return fail(t, "Same title as another page", "Make the title unique");
     return pass(t, `${n} characters`);
   }),
   C("slug", "Slug", "seo", 3, false, (i) => {
@@ -49,14 +55,15 @@ const CHECKS = [
   C("meta_description", "Meta description", "seo", 5, true, (i) => {
     const d = i.meta.description, n = len(d);
     if (!d) return fail("", "Missing meta description", "Write a 120–160 character summary");
-    if (/\n/.test(d)) return fail(`${n} chars`, "Contains line breaks", "Remove line breaks");
-    if (n > 160) return fail(`${n} chars`, `Too long (${n}); trimmed in results after ~160`, "Shorten to 160 characters or fewer");
-    if (n < 70) return warn(`${n} chars`, `Short (${n})`, "Expand to 120–160 characters");
+    const dmin = (i.ctx.rules && Number(i.ctx.rules.description_min)) || 120, dmax = Math.max(160, (i.ctx.rules && Number(i.ctx.rules.description_max)) || 160);
     if (i.ctx.dupDescs[d] > 1) return fail(d, "Same description as another page", "Make it unique");
+    if (/\n/.test(d)) return warn(`${n} chars`, "Contains line breaks", "Remove line breaks");
+    if (n > dmax) return warn(`${n} chars`, `Long (${n}); results usually trim after ~160`, `Shorten to ${dmax} characters or fewer`);
+    if (n < dmin) return warn(`${n} chars`, `Short (${n})`, `Expand to ${dmin}–160 characters`);
     if (i.keyphrase && !has(d, i.keyphrase) && T.termCoverage(d, [i.keyphrase]).share < 0.6) return warn(`${n} chars`, "Keyphrase not in the description", "Mention the keyphrase once");
     return pass(`${n} chars`);
   }),
-  C("keyphrase", "Keyphrase", "seo", 4, true, (i) => (i.keyphrase ? pass(i.keyphrase) : fail("", "No focus keyphrase set", "Set one keyphrase per page"))),
+  C("keyphrase", "Keyphrase", "seo", 2, true, (i) => (i.keyphrase ? pass(i.keyphrase) : fail("", "No focus keyphrase set", "Set one keyphrase per page"))),
   C("canonical", "Canonical URL", "seo", 4, true, (i) => {
     const c = i.meta.canonical;
     if (!c) return fail("", "Missing canonical", "Add a self-referencing canonical");
@@ -64,7 +71,7 @@ const CHECKS = [
     if (c.replace(/\/$/, "") !== i.url.replace(/\/$/, "")) return warn(c, "Canonical points to a different URL", "Point it at this page unless it's a duplicate");
     return pass(c);
   }),
-  C("hero_image", "Hero image", "seo", 2, true, (i) => {
+  C("hero_image", "Hero image", "seo", 3, true, (i) => {
     const img = i.images[0];
     if (!img) return i.meta.og.image && (i.group === "Legal" || /^\/(blog|archive)$/.test(i.path)) ? pass("Not needed", "Text page; shares with the site image") : warn("", "No image on the page", "Add a relevant hero image");
     if (!img.alt) return fail(img.src, "Hero image has no alt text", "Describe the image in its alt text");
@@ -91,20 +98,21 @@ const CHECKS = [
     const sig = [i.author && "author", i.ctx.hasOrgSchema && "organization schema", i.ctx.hasContact && "contact details", i.ctx.hasPolicies && "policy pages"].filter(Boolean);
     return sig.length >= 3 ? pass(sig.join(", ")) : warn(sig.join(", "), "Few trust signals", "Show author, contact details and policy links");
   }),
-  C("sitemap", "Insert in sitemap.xml", "seo", 4, true, (i) => (i.inSitemap ? pass("Included") : i.noindex ? pass("Excluded (noindex)") : fail("Missing", "Not in sitemap.xml", "Include the page in the sitemap"))),
+  C("sitemap", "Insert in sitemap.xml", "seo", 2, true, (i) => (i.inSitemap ? pass("Included") : i.noindex ? pass("Excluded (noindex)") : warn("Missing", "Not in sitemap.xml", "Include the page in the sitemap"))),
   C("follow", "Follow", "seo", 3, true, (i) => (i.nofollow ? warn("nofollow", "Links on this page are nofollow", "Use follow so link value flows through the site") : pass("follow"))),
   C("outbound_links", "Outbound links", "content", 2, false, (i) => (i.contentLinks.external.length ? pass(`${i.contentLinks.external.length}`) : warn("0", "No outbound links in the content", "Link to 1–2 relevant outside sources"))),
   C("internal_links", "Internal links", "content", 4, false, (i) => {
     const n = i.contentLinks.internal.length;
-    if (n >= 3) return pass(`${n} in content`);
-    return (n ? warn : fail)(`${n} in content`, `Only ${n} internal link(s) in the main content`, "Link to 3+ related pages (services, academy, posts)");
+    // No fixed minimum: relevant links pass; a single link is weak coverage; none fails.
+    if (n >= 2) return pass(`${n} in content`);
+    return (n ? warn : fail)(`${n} in content`, n ? "Only 1 internal link in the main content" : "No internal links in the main content", "Link to related pages (services, academy, posts) where they help the reader");
   }),
-  C("crawling", "Crawling", "seo", 4, false, (i) => {
+  C("crawling", "Crawling", "seo", 2, false, (i) => {
     if (i.status !== 200) return fail(String(i.status), `Returns HTTP ${i.status}`);
     if (!i.prerendered) return fail("JS only", "Content is only visible after JavaScript runs", "Pre-render this page");
     return pass("200, content in HTML");
   }),
-  C("llms", "Submit to LLM (llms.txt)", "seo", 2, true, (i) => (i.ctx.llmsHas(i.path) ? pass("Listed in llms.txt") : fail("Missing", "Not listed in llms.txt", "List the page in llms.txt"))),
+  C("llms", "Submit to LLM (llms.txt)", "seo", 1, true, (i) => (i.ctx.llmsHas(i.path) ? pass("Listed in llms.txt") : fail("Missing", "Not listed in llms.txt", "List the page in llms.txt"))),
   C("serp_view", "SERP view", "seo", 1, false, (i) => (i.meta.title && i.meta.description ? pass("Preview available") : fail("", "Title or description missing"))),
   C("excerpt", "Edit excerpt", "seo", 2, true, (i) => {
     const n = len(i.excerpt);
@@ -159,11 +167,18 @@ const CHECKS = [
     if (i.data && i.data.listing) return pass("Listing page", "Checked on the articles it lists");
     const f = T.fleschReadingEase((i.paragraphs || []).join(". "));
     if (f === null) return na("Too little text");
-    return f >= 60 ? pass(String(f), "Easy to read") : f >= 50 ? warn(String(f), "Fairly difficult", "Use shorter sentences and simpler words") : fail(String(f), "Difficult to read", "Use shorter sentences and simpler words");
+    // Interpreted for a general consumer audience: a low score asks for review, and only a very
+    // low one (hard to follow) fails.
+    return f >= 50 ? pass(String(f), f >= 60 ? "Easy to read" : "Fairly easy to read") : f >= 30 ? warn(String(f), "Harder than this audience needs; review", "Use shorter sentences and simpler words") : fail(String(f), "Difficult to read", "Use shorter sentences and simpler words");
   }),
-  C("word_count", "Word count", "content", 4, false, (i) => {
-    const min = i.kind === "post" ? 800 : i.group === "Legal" ? 300 : 400;
-    return i.wordCount >= min ? pass(String(i.wordCount)) : (i.wordCount >= min * 0.6 ? warn : fail)(String(i.wordCount), `Under ${min} words`, `Add ${min - i.wordCount}+ words of useful, unique content`);
+  C("word_count", "Word count", "content", 2, false, (i) => {
+    // No universal minimum (checklist KPI-023): flag thin pages only. The guide is a reference,
+    // not a target — a page passes once it has enough to answer its question.
+    if (i.data && i.data.listing) return pass(String(i.wordCount), "Listing page");
+    const thin = i.kind === "post" ? 300 : 150, guide = i.kind === "post" ? 600 : i.group === "Legal" ? 200 : 300;
+    if (i.wordCount < thin) return fail(String(i.wordCount), "Thin content", "Add useful, unique detail that answers the reader's question");
+    if (i.wordCount < guide) return warn(String(i.wordCount), "Some questions may be left unanswered", "Cover the main questions customers ask about this topic");
+    return pass(String(i.wordCount));
   }),
   C("text_image_ratio", "Text to image ratio", "content", 1, false, (i) => {
     if (!i.images.length) return warn("no images", "No images", "Add at least one relevant image");
@@ -173,8 +188,8 @@ const CHECKS = [
   }),
 
   // ── Schema & social ──
-  C("schema", "Schema", "seo", 4, true, (i) => (i.schemaTypes.length ? pass(i.schemaTypes.join(", ")) : fail("", "No structured data", "Add JSON-LD"))),
-  C("jsonld_valid", "JSON-LD", "seo", 3, false, (i) => (i.jsonldErrors ? fail(`${i.jsonldErrors} invalid`, "A JSON-LD block doesn't parse", "Fix the JSON syntax") : pass(`${i.jsonld.length} valid block(s)`))),
+  C("schema", "Schema", "seo", 2, true, (i) => (i.schemaTypes.length ? pass(i.schemaTypes.join(", ")) : fail("", "No structured data", "Add JSON-LD"))),
+  C("jsonld_valid", "JSON-LD", "seo", 2, false, (i) => (i.jsonldErrors ? fail(`${i.jsonldErrors} invalid`, "A JSON-LD block doesn't parse", "Fix the JSON syntax") : pass(`${i.jsonld.length} valid block(s)`))),
   C("custom_schema", "Custom schema", "seo", 1, false, (i) => {
     if (!i.override.custom_schema) return pass("None (auto schema in use)");
     try {
@@ -227,12 +242,11 @@ const CHECKS = [
     if (i.data && i.data.listing) return pass("Listing page", "Checked on the articles it lists");
     if (!i.keyphrase) return na("No keyphrase");
     const s = T.keyphraseStats(i.text, i.keyphrase);
-    if (s.density === 0) return fail("0%", "Keyphrase never appears in the content", "Use the keyphrase naturally 2–5 times");
-    // Three mentions (title area, intro, body) are the minimum the keyword tracker asks for,
-    // so a long keyphrase used 3 times on a short page is not counted as overuse.
-    if (s.density > 2.5 && s.count > 3) return warn(`${s.density}%`, "Keyphrase may be overused", "Use synonyms in some places");
-    if (s.density < 0.5) return warn(`${s.density}% (${s.count}×)`, "Keyphrase appears rarely", "Use the exact keyphrase a couple more times");
-    return pass(`${s.density}% (${s.count}×)`);
+    // Diagnostic only (checklist KPI-022): no density target. Absent or stuffed fails; heavy use warns.
+    if (s.density === 0 && T.termCoverage(i.text, [i.keyphrase]).share < 0.6) return fail("0%", "Topic never appears in the content", "Use the keyphrase naturally 2–5 times");
+    if (s.density > 5 && s.count > 5) return fail(`${s.density}% (${s.count}×)`, "Keyphrase stuffing", "Use the keyphrase naturally 2–5 times; use synonyms elsewhere");
+    if (s.density > 2.5 && s.count > 3) return warn(`${s.density}% (${s.count}×)`, "Keyphrase may be overused", "Use synonyms in some places");
+    return pass(`${s.density}% (${s.count}×)`, "Diagnostic — no fixed target");
   }),
   C("semantic_coverage", "Semantic keyword coverage", "content", 3, false, (i) => {
     const terms = [i.keyphrase, ...(i.related || [])].filter(Boolean);
@@ -258,19 +272,25 @@ const CHECKS = [
     const d = i.updated || i.date;
     if (!d) return na("No date");
     const days = Math.round((Date.now() - new Date(d).getTime()) / 86400000);
-    return days <= 365 ? pass(`${days} days old`) : warn(`${days} days old`, "Not updated in over a year", "Review and refresh the content");
+    // Update when facts change, not on a fixed schedule (checklist KPI-030). Flag time-sensitive
+    // wording only: a past year in the title or H1 ("… in 2024").
+    const year = new Date().getFullYear();
+    const old = ((`${i.meta.title} ${i.h1s[0] || ""}`).match(/\b20\d\d\b/g) || []).map(Number).filter((y) => y < year);
+    if (old.length) return warn(`${days} days old`, `Mentions ${old[0]}; time-sensitive facts may need review`, "Review dates, prices and offers, then update the year");
+    return pass(`${days} days old`);
   }),
   C("uniqueness", "Content uniqueness", "content", 4, false, (i) => {
     const m = i.mostSimilar;
     if (!m) return pass("Unique");
     return m.sim >= 0.3 ? fail(`${pct(m.sim)} like ${m.path}`, `Overlaps heavily with ${m.path}`, "Rewrite to make each page distinct, or merge them") : m.sim >= 0.15 ? warn(`${pct(m.sim)} like ${m.path}`, `Some overlap with ${m.path}`, "Make the shared passages page-specific") : pass(`Max overlap ${pct(m.sim)}`);
   }),
-  C("cannibalization", "Cannibalization", "content", 4, false, (i) => {
+  C("cannibalization", "Cannibalization", "content", 2, false, (i) => {
     const others = i.keyphrase ? (i.ctx.byKeyphrase[T.normKp(i.keyphrase)] || []).filter((p) => p !== i.path) : [];
     return others.length ? fail(others.slice(0, 3).join(", "), `Same keyphrase as ${others.length} other page(s)`, "Give each page its own keyphrase (e.g. add the area or service)") : pass("Unique keyphrase");
   }),
-  C("faq_optimization", "FAQ optimization", "content", 3, false, (i) => {
+  C("faq_optimization", "FAQ optimization", "content", 2, false, (i) => {
     const n = i.faqCount;
+    if (!n && (i.group === "Legal" || /^\/(contact|blog|archive)$/.test(i.path))) return na("FAQ not relevant to this page type");
     if (!n) return warn("0", "No FAQ section", "Add 3–5 real questions customers ask, with short answers");
     if (!i.schemaTypes.includes("FAQPage")) return warn(`${n} Q&A`, "FAQ shown but no FAQ schema", "Generate FAQPage schema");
     return n >= 3 ? pass(`${n} Q&A with schema`) : warn(`${n} Q&A`, "Fewer than 3 questions", "Add a few more questions");
@@ -328,6 +348,22 @@ function vital(v, key, good, ok, fmt, lab) {
   return { status: "na", msg: "No data yet — run the PageSpeed lab test in SEO → Page report" };
 }
 
+// Checklist rows (Webpage SEO Checklist, KPI Master Rules) that each check covers.
+const KPI = {
+  page_name: "KPI-001", publish_date: "KPI-002", author: "KPI-003", seo_title: "KPI-004", meta_description: "KPI-005", slug: "KPI-006",
+  canonical: "KPI-007", keyphrase: "KPI-008", search_intent: "KPI-009", serp_view: "KPI-010", open_graph: "KPI-014", twitter_card: "KPI-015",
+  h1: "KPI-017", entity_coverage: "KPI-019", semantic_coverage: "KPI-020", topical_relevance: "KPI-021", keyword_density: "KPI-022",
+  word_count: "KPI-023", uniqueness: "KPI-024", freshness: "KPI-030", faq_optimization: "KPI-036", excerpt: "KPI-037", paragraph_length: "KPI-039",
+  sentence_length: "KPI-040", transition_words: "KPI-042", inclusive_language: "KPI-043", cannibalization: "KPI-045", internal_links: "KPI-049",
+  anchor_text: "KPI-050", crawl_depth: "KPI-054", breadcrumb_schema: "KPI-055", outbound_links: "KPI-056", broken_links: "KPI-058",
+  hero_image: "KPI-061, KPI-063", viewport_images: "KPI-064, KPI-066, KPI-067", schema: "KPI-073", jsonld_valid: "KPI-074", schema_consistency: "KPI-076",
+  organization_schema: "KPI-078", author_schema: "KPI-079", article_schema: "KPI-080", faq_schema_validation: "KPI-086", crawling: "KPI-089",
+  robots_txt: "KPI-091", indexing: "KPI-094", sitemap: "KPI-095", js_errors: "KPI-101", redirects: "KPI-103", not_found: "KPI-104",
+  lcp: "KPI-115", inp: "KPI-116", cls: "KPI-117", ttfb: "KPI-118", fcp: "KPI-119", llms_txt: "KPI-186", authority: "KPI-204", trust: "KPI-205",
+  follow: "KPI-206", llms: "KPI-207", word_complexity: "KPI-208", passive_voice: "KPI-209", consecutive_sentences: "KPI-210",
+  subheading_distribution: "KPI-211", flesch: "KPI-212", text_image_ratio: "KPI-213", custom_schema: "KPI-214", page_speed: "KPI-216", css_errors: "KPI-217",
+};
+
 const CAT_LABELS = { seo: "SEO", content: "Content", readability: "Readability", performance: "Speed" };
 
 // Run all checks for one item and compute the four scores (0–100, N/A checks excluded).
@@ -335,7 +371,7 @@ function runChecks(item) {
   const results = CHECKS.map((c) => {
     let r;
     try { r = c.fn(item) || na(); } catch (e) { r = { status: "na", msg: `Check failed: ${e.message}` }; }
-    return { id: c.id, label: c.label, cat: c.cat, weight: c.weight, auto: c.auto, ...r };
+    return { id: c.id, kpi: KPI[c.id] || "", label: c.label, cat: c.cat, weight: c.weight, auto: c.auto, ...r };
   });
   const scores = {};
   for (const cat of Object.keys(CAT_LABELS)) {
@@ -349,4 +385,4 @@ function runChecks(item) {
   return { results, scores };
 }
 
-module.exports = { CHECKS, CAT_LABELS, runChecks };
+module.exports = { CHECKS, CAT_LABELS, KPI, runChecks };

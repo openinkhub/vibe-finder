@@ -63,6 +63,7 @@ export const CheckList = ({ results, compact }) => {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2">
                         <span className="font-medium text-[#4A2530]">{r.label}</span>
+                        {r.kpi && <span className="text-[10px] font-mono text-[#8B7F82]" title={`Webpage SEO Checklist row(s) · weight ${r.weight}`}>{r.kpi}</span>}
                         {r.value && <span className="text-xs text-[#8B7F82] break-all">{String(r.value).slice(0, 120)}</span>}
                         {r.auto && r.status !== "pass" && r.status !== "na" && <span className="text-[10px] font-mono uppercase text-[#C8215A]">auto-fix</span>}
                       </div>

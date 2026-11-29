@@ -192,6 +192,7 @@ async function buildFresh() {
     hasPolicies: items.some((i) => i.path === "/privacy"),
     cssOk: fs.existsSync(path.join(R.BUILD_DIR, "static", "css")),
     ctaRe: new RegExp(settings.cta_pattern, "i"),
+    rules: settings.rules,
     entityConsistent: true,
   };
   // Crawl depth: breadth-first from the home page over every internal link (menus included).
