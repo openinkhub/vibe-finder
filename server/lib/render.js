@@ -275,10 +275,20 @@ function addFaqSchema($, urlPath) {
   }
 }
 
-// Cached HTML for a URL (5 minutes, cleared whenever SEO settings or posts change).
+// Cached HTML for a URL, cleared whenever SEO settings, content or posts change. After 5 minutes
+// the saved copy is still served at once and rebuilt in the background ("stale while
+// revalidate"), so a visitor never waits for the database just because the copy is old.
+const refreshing = new Set();
 async function cached(key, fn) {
   const hit = htmlCache.get(key);
-  if (hit && Date.now() - hit.t < 5 * 60 * 1000) return hit.html;
+  if (hit) {
+    if (Date.now() - hit.t >= 5 * 60 * 1000 && !refreshing.has(key)) {
+      refreshing.add(key);
+      Promise.resolve().then(fn).then((html) => { if (html) htmlCache.set(key, { html, t: Date.now() }); else htmlCache.delete(key); })
+        .catch(() => {}).finally(() => refreshing.delete(key));
+    }
+    return hit.html;
+  }
   const html = await fn();
   if (html) htmlCache.set(key, { html, t: Date.now() });
   return html;

@@ -18,7 +18,7 @@ const Stage = ({ progress, index, total, src, name }) => {
   const opacity = useTransform(progress, [Math.max(0, start - seg * 0.35), start, start + seg * 0.65, Math.min(1, start + seg)], [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0]);
   const scale = useTransform(progress, [start, start + seg], [1.04, 1]);
   return (
-    <motion.img src={src} alt={name} style={{ opacity, scale }} className="absolute inset-0 w-full h-full object-cover" draggable={false} data-testid={`morph-stage-${index}`} />
+    <motion.img width={500} height={600} decoding="async" loading={index === 0 ? "eager" : "lazy"} src={src} alt={name} style={{ opacity, scale }} className="absolute inset-0 w-full h-full object-cover" draggable={false} data-testid={`morph-stage-${index}`} />
   );
 };
 

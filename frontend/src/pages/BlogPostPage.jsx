@@ -59,7 +59,8 @@ const BlogPostPage = () => {
     <PageShell page={page} title={post.title} faq={post.faqs?.length ? post.faqs.map((f) => [f.q, f.a]) : undefined}>
       <div data-testid="blog-post-page">
         <Section className="pb-0">
-          <Reveal>
+          {/* Header and featured image are on screen at once: no fade-in, so they paint immediately (LCP). */}
+          <div>
             <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm text-[#C8215A] font-medium mb-6" data-testid="blog-post-back-link"><ArrowLeft size={14} /> Back to Blog</Link>
             <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-wider text-[#C8215A]">
               <span className="inline-flex items-center gap-1"><Tag size={12} /> {post.category}</span>
@@ -76,12 +77,12 @@ const BlogPostPage = () => {
               </div>
             )}
             <div className="mt-4 text-sm text-[#5C4E52]">By {post.author}</div>
-          </Reveal>
+          </div>
         </Section>
         <Section className="pb-0">
-          <Reveal delay={0.05}>
+          <div>
             <img width="1200" height="630" fetchPriority="high" decoding="async" src={imgUrl(post.featured_image)} srcSet={srcSetFor(post.featured_image)} sizes={srcSetFor(post.featured_image) ? "(max-width: 1024px) 100vw, 1000px" : undefined} alt={post.alt_text || post.title} className="w-full h-64 sm:h-96 object-cover rounded-3xl" data-testid="blog-post-image" />
-          </Reveal>
+          </div>
         </Section>
         <Section>
           <Reveal delay={0.1}>

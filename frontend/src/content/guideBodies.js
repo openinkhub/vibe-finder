@@ -282,28 +282,28 @@ export const guideBodies = {
   "/luxury-makeup-services-karnataka": {
     sections: [
       { h: "What Makes Luxury Makeup Services Different", p: [
-        "In fact, high-end makeup is about the experience as much as the finish. You get an unhurried pace, an artist who knows your taste and premium products. Plus, Rekha handles hair and draping at your venue.",
+        "In fact, high-end makeup is about the experience as much as the finish. You get an calm pace, an artist who knows your taste and premium products. Plus, Rekha handles hair and draping at your venue.",
         "So this guide explains what to expect, and when it is worth it. For weddings, start with [bridal makeup in Bangalore](/).",
       ] },
       { h: "Hallmarks of a High-end Makeup Service", bullets: [
         "A detailed consult before the event.",
         "One client per slot, with time built in for touch-ups.",
         "International, skin-friendly products and strict hygiene.",
-        "Makeup, hair, lashes and draping coordinated as one look.",
+        "Makeup, hair, lashes and draping planned as one look.",
         "On-location service at your home, hotel or venue.",
       ] },
       { h: "Occasions That Call for It", p: [
-        "For example, weddings and receptions are the obvious ones. However, high-end makeup also suits anniversaries, destination events, shoots and big corporate events. Rekha also offers [fashion and wedding makeup](/fashion-wedding-makeup-artist-bangalore) and [corporate makeup](/corporate-professional-makeup-services).",
+        "For example, weddings are the first that come to mind. But high-end makeup also suits anniversaries, weddings away from home, shoots and big corporate events. Rekha also offers [fashion and wedding makeup](/fashion-wedding-makeup-artist-bangalore) and [corporate makeup](/corporate-professional-makeup-services).",
       ] },
       { h: "Outside Bangalore", p: [
-        "High-end services travel. Also, Rekha works with clients across the state, including [Hoskote](/luxury-makeup-hoskote), with travel planned at the consult. See the [bridal makeup service](/bridal-makeup-artist-bangalore) for prices and inclusions.",
+        "High-end services travel. Also, Rekha works with clients across the state, such as [Hoskote](/luxury-makeup-hoskote), with travel planned at the consult. See the [bridal makeup service](/bridal-makeup-artist-bangalore) for prices and what is included.",
         "And if you would like to recreate polished looks yourself, the [self-grooming classes](/self-grooming-classes) teach methods tailored to your face.",
       ] },
       BOOK,
     ],
     faq: [
       ["What does a high-end makeup service include?", "Typically a consult, premium products, makeup, lashes, hair styling and draping at your venue, with time for touch-ups."],
-      ["Is high-end makeup only for brides?", "No. It suits receptions, milestone events, shoots and corporate events too."],
+      ["Is high-end makeup only for brides?", "No. It suits receptions, big birthdays, shoots and corporate events too."],
       ["Can Rekha travel outside Bangalore for high-end makeup?", "Yes. Rekha plans and confirms travel within Karnataka at the consult."],
     ],
   },

@@ -9,13 +9,15 @@
              enhanced measurement (browser history), so no manual page_view is sent. -->
         <script>gtag("js",new Date());if(!/^\/admin/.test(location.pathname))gtag("config","G-HV3VD6PDDH");
         window.rkTrack=function(n,p){p=p||{};try{dataLayer.push(Object.assign({event:n},p));gtag("event",n,p)}catch(e){}};</script>
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];var go=function(){if(w.__gtmGo)return;w.__gtmGo=1;w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];var go=function(){if(w.__gtmGo)return;w.__gtmGo=1;
+        var f=d.getElementsByTagName(s)[0];
+        // The Tag Manager container (GTM-WL72CXFB) is published empty, so it is not loaded: it only
+        // cost page speed. Events still go to dataLayer; to bring it back, set USE_GTM to true.
+        var USE_GTM=false;if(USE_GTM){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);}
         var g=d.createElement(s);g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-HV3VD6PDDH';f.parentNode.insertBefore(g,f);};
         ['pointerdown','keydown','touchstart','scroll'].forEach(function(e){w.addEventListener(e,go,{once:true,passive:true})});
-        w.addEventListener('load',function(){setTimeout(go,3500)});
+        // No interaction yet: start once the page has finished loading and the browser is idle.
+        w.addEventListener('load',function(){setTimeout(function(){(w.requestIdleCallback||function(c){setTimeout(c,1)})(go,{timeout:4000})},3500)});
         })(window,document,'script','dataLayer','GTM-WL72CXFB');</script>
         <!-- End Google Tag Manager -->
         <!-- Cookie consent banner (shown after load until the visitor chooses) -->
@@ -52,6 +54,7 @@
         <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon-16x16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png" />
+        <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
         <link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico" />
         <noscript></noscript>
         <!-- The logo is the largest element in the first screen on mobile. -->
@@ -220,10 +223,6 @@
         <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
     </head>
     <body>
-        <!-- Google Tag Manager (noscript) -->
-        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WL72CXFB"
-        height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-        <!-- End Google Tag Manager (noscript) -->
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
         <!--

@@ -58,10 +58,18 @@ function fleschReadingEase(text) {
   return Math.round((206.835 - 1.015 * (w.length / s.length) - 84.6 * (syl / w.length)) * 10) / 10;
 }
 
+// Everyday makeup vocabulary and the names of the brand and places: long words the readers
+// already know and that have no simpler form (checklist KPI-208: "unavoidable technical terms").
+const KNOWN_TERMS = new Set(("foundation foundations concealer concealers highlighter highlighters moisturiser moisturisers moisturizer moisturizers " +
+  "eyeshadow eyeshadows eyeliner eyeliners mascara mascaras camera cameras primer airbrush contouring contour contours " +
+  "lipstick lipsticks setting bronzer cosmetic cosmetics sunscreen exfoliate exfoliation skincare hairstyle hairstyles hairstyling " +
+  "photography photographer photographers photoshoot editorial engagement engagements reception receptions jewellery jewelry " +
+  "bangalore bengaluru karnataka krishnamurthy rekhakrishnamurthy jayanagar koramangala indiranagar banashankari chikkaballapur tumakuru hoskote " +
+  "lehenga mehendi haldi sangeet muhurtham academy").split(" "));
 const complexWordShare = (text) => {
   const w = words(text).filter((x) => /[a-z]/.test(x));
   if (!w.length) return 0;
-  return w.filter((x) => syllables(x) >= 3 && !/(ing|ed|es)$/.test(x)).length / w.length;
+  return w.filter((x) => syllables(x) >= 3 && !/(ing|ed|es)$/.test(x) && !KNOWN_TERMS.has(x.toLowerCase().replace(/'s$/, ""))).length / w.length;
 };
 
 const isPassive = (sentence) => {

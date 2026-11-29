@@ -91,9 +91,11 @@ require("./server/lib/seo/indexnow").keyRoute(app);
 
 // For AI agents: a read-only MCP server + its discovery card, and Markdown versions of pages.
 agent.mcpRoutes(app, express, ah);
+const { todayIST } = require("./server/lib/blogSeo");
 const renderPath = async (p) => {
   if (p.startsWith("/blog/")) return R.cached(`blog:${p.slice(6)}`, () => R.blogHtml(p.slice(6), { buildSchema: blog.buildSchema }));
-  if (/^\/(blog|archive)$/.test(p)) return R.cached(`list:${p}`, () => R.blogIndexHtml(p));
+  // Keyed by the IST date so scheduled posts appear on the list from midnight.
+  if (/^\/(blog|archive)$/.test(p)) return R.cached(`list:${p}:${todayIST()}`, () => R.blogIndexHtml(p));
   if (R.PAGE_BY_PATH[p]) return R.cached(`page:${p}`, () => R.pageHtml(p));
   return null;
 };
@@ -110,7 +112,11 @@ app.use(ah(async (req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   if (req.path.startsWith("/api/") || req.path.startsWith("/static/")) return next();
   const r = (await site.getRedirects())[site.normPath(req.path)];
-  if (!r) return next();
+  if (!r) {
+    const to = site.patternRedirect(req.path);
+    if (to && to !== req.path) return res.redirect(301, to);
+    return next();
+  }
   const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
   res.redirect(r.code || 301, r.to + (r.to.includes("?") ? "" : qs));
 }));
@@ -206,6 +212,12 @@ async function initDatabase() {
   await migrateMovedPages(db).catch((e) => console.error("Moved-page migration failed:", e.message));
   scheduleSpeedTests(db);
   require("./server/lib/seo/indexnow").schedule();
+  // Build every page's HTML once in the background, so the first visitors after a deploy
+  // don't wait for it.
+  setTimeout(async () => {
+    for (const pg of R.PAGES) { try { await renderPath(pg.path); } catch { /* next */ } }
+    try { await renderPath("/blog"); } catch { /* ignore */ }
+  }, 15000).unref();
   console.log("Database ready");
   // Copy images from the old site in the background (only when FILES_FALLBACK_ORIGIN is set).
   syncReferencedFiles().catch((e) => console.error("Image sync failed:", e.message));

@@ -37,9 +37,37 @@ const BUILT_IN = {
   "/updates.php/98080/makeover-artist-": "/", "/updates.php/97627/makeover-artist-": "/",
   "/archive": "/blog", "/course": "/makeup-course-training-bangalore", "/courses": "/makeup-course-training-bangalore", "/null": "/",
   "/terms-of-service": "/terms", "/terms-of-service.html": "/terms",
+  "/contactus": "/contact", "/contact.html": "/contact", "/get-in-touch": "/contact",
   "/en": "/", "/en/home": "/", "/en/index.html": "/", "/english": "/", "/main": "/", "/new": "/", "/old": "/",
   ...Object.fromEntries(Array.from({ length: 40 }, (_, n) => [`/blog${n + 1}`, "/blog"])),
 };
+
+// Address patterns that can't be listed one by one (checked after the exact list).
+// Returns the target path, or null.
+const SITEMAP_GUESS = /^\/((en|ru|de|fr|hi|in)\/)?(sitemap\/)?(sitemap(_index)?|news[-_]sitemap|sitemap[-_]?\d*)\.(xml|rss|txt)$/i;
+function patternRedirect(raw) {
+  let p = String(raw || "");
+  try { p = decodeURIComponent(p); } catch { /* keep */ }
+  // A whole srcset list requested as one address ("/img/u/x/480.webp 480w, /img/u/x/800.webp 800w"):
+  // send it to the first image in the list.
+  if (/\s\d+w,/.test(p)) return p.split(/\s/)[0];
+  // Junk stuck on the end of a link: "#section" encoded into the path, "&gsessionid=…", ";jsessionid=…".
+  const cut = p.replace(/[#&;].*$/, "");
+  if (cut && cut !== p) return normPath(cut);
+  if (SITEMAP_GUESS.test(p) && p !== "/sitemap.xml") return "/sitemap.xml";
+  // Old-site posts: /updates.php/<id>/<title> → the closest page by topic.
+  const m = /^\/updates\.php\/\d+\/?(.*)$/i.exec(p);
+  if (m) {
+    const t = m[1].toLowerCase();
+    if (/course|class|academy|training|learn/.test(t)) return "/makeup-course-training-bangalore";
+    if (/groom(ing)?\b|self/.test(t)) return "/self-grooming-classes";
+    if (/engagement/.test(t)) return "/engagement-makeup";
+    if (/bridal|bride|wedding/.test(t)) return "/bridal-makeup-artist-bangalore";
+    if (/party|reception|sangeet/.test(t)) return "/party-makeup-artist-bangalore";
+    return "/";
+  }
+  return null;
+}
 
 // A wrong-case or slightly different address for a real page (e.g. /About-Us, /Contact/)
 // is sent to the page instead of a 404. Exact addresses always win.
@@ -50,8 +78,16 @@ function closestPage(p) {
 }
 
 let redirectCache = null;
+let redirectLoading = null;
 async function getRedirects() {
-  if (redirectCache && Date.now() - redirectCache.t < 60000) return redirectCache.map;
+  // Serve the saved list at once; after a minute, refresh it in the background.
+  if (redirectCache) {
+    if (Date.now() - redirectCache.t >= 60000 && !redirectLoading) redirectLoading = loadRedirects().catch(() => {}).finally(() => { redirectLoading = null; });
+    return redirectCache.map;
+  }
+  return loadRedirects();
+}
+async function loadRedirects() {
   const map = Object.fromEntries(Object.entries(BUILT_IN).map(([from, to]) => [from, { from, to, code: 301, builtIn: true }]));
   try {
     for (const r of await getDb().collection("redirects").find({}, { projection: { _id: 0 } }).toArray()) map[r.from] = r;
@@ -71,7 +107,7 @@ const normPath = (p) => {
 // ── 404 log ──
 // Addresses that only bots and scanners ask for (other software's admin pages, backups,
 // job/legal pages of foreign sites…). They get a plain 404 and are not logged.
-const PROBE = /^\/(wp|wordpress|wp-[\w-]+|backup|backups|bk|bc|old|new|main|auth|admin\w*|\.env|\.git|cgi-bin|xmlrpc|phpmyadmin|careers|about\/careers|company\/careers|jobs|hiring|employment|join-us|join-our-team|join-the-team|work-with-us|work-here|opportunities|vacancies|talent|open-positions|recruitment|team|press|news|newsroom|collections|impressum|kontakt|ipfs|products\.json|__[\w-]+|ai\.txt|llm\.txt|security\.txt|news_sitemap\.xml|gtag\.js|gtm\.js|analytics\.js|seo|enquiries|content|studio|blog\/api-key)(\/|$)|\.(php|env|asp|aspx|jsp|cgi|ini|sql|zip|bak|gz|map)(\?|$)|^\/static\/(js|css)\//i;
+const PROBE = /^\/(wp|wordpress|wp-[\w-]+|backup|backups|bk|bc|old|new|main|auth|admin\w*|\.env|\.git|cgi-bin|xmlrpc|phpmyadmin|careers|about\/careers|company\/careers|jobs|hiring|employment|join-us|join-our-team|join-the-team|work-with-us|work-here|opportunities|vacancies|talent|open-positions|recruitment|team|press|news|newsroom|collections|impressum|kontakt|ipfs|products\.json|__[\w-]+|ai\.txt|llm\.txt|security\.txt|news_sitemap\.xml|gtag\.js|gtm\.js|analytics\.js|seo|enquiries|content|studio|blog\/api-key|staff|wpx|v\d+|website|us|site\d*|media|store|shop|cms|portal|web|de|fr|ru|es|fonts|enhancecp|contact\/admin|\d{4}|this-page-does-not-exist[\w-]*|sa=\w*|BingSiteAuth\.xml|indexnow\.txt|humans\.txt|ads\.txt|app-ads\.txt|meta\.json)(\/|$)|\.(php|env|asp|aspx|jsp|cgi|ini|sql|zip|bak|gz|map)(\?|$)|^\/static\/(js|css)\//i;
 const isProbe = (p) => PROBE.test(String(p || ""));
 // Image, script and style files of the old website. Answered "410 Gone" so search engines drop them.
 const OLD_ASSET = /^\/(images|img|js|css|assets|uploads)\/.+\.(jpe?g|png|gif|webp|svg|js|css)$/i;
@@ -208,4 +244,4 @@ async function vitalsByPath(days = 28) {
   return out;
 }
 
-module.exports = { BUILT_IN, isProbe, isOldAsset, closestPage, getRedirects, clearRedirects, normPath, logNotFound, robotsTxt, robotsAllowsFn, indexableUrls, sitemapXml, llmsTxt, recordVitals, vitalsByPath };
+module.exports = { BUILT_IN, patternRedirect, isProbe, isOldAsset, closestPage, getRedirects, clearRedirects, normPath, logNotFound, robotsTxt, robotsAllowsFn, indexableUrls, sitemapXml, llmsTxt, recordVitals, vitalsByPath };
