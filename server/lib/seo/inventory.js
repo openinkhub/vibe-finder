@@ -128,10 +128,12 @@ async function buildFresh() {
   // (WordPress/PHP/backup scans, old build files) that no visitor would follow.
   const BOT = /^\/(wp|wordpress|wp-[\w-]+|backup|bk|bc|old|new|main|admin\w*|\.env|\.git|cgi-bin|xmlrpc|phpmyadmin)(\/|$)|\.(php|asp|aspx|env|sql|zip|bak|gz)(\?|$)|^\/static\/(js|css)\/|^\/(ai|llm)\.txt$/i;
   const livePaths = new Set([...indexable].map((p) => p.toLowerCase()));
+  // A file added since the 404 was logged (e.g. /manifest.json) now answers normally.
+  const fileExists = (p) => { try { const f = path.join(R.BUILD_DIR, decodeURIComponent(p)); return f.startsWith(R.BUILD_DIR) && fs.statSync(f).isFile(); } catch { return false; } };
   // Posts that exist but are scheduled for a later date answer 404 until then; that is not a broken URL.
   const allSlugs = new Set((await db.collection("blog_posts").find({}, { projection: { _id: 0, slug: 1 } }).toArray().catch(() => [])).map((x) => x.slug));
   const notFoundTotal = (await db.collection("not_found").find({}, { projection: { _id: 0, path: 1 } }).toArray().catch(() => []))
-    .filter(({ path: p }) => p && !BOT.test(p) && !site.isProbe(p) && !site.isOldAsset(p) && !redirects[site.normPath(p)] && !site.patternRedirect(p) && !livePaths.has(site.normPath(p).toLowerCase()) && !site.closestPage(p) && !allSlugs.has(String(p).replace(/^\/blog\//, ""))).length;
+    .filter(({ path: p }) => p && !BOT.test(p) && !site.isProbe(p) && !site.isOldAsset(p) && !redirects[site.normPath(p)] && !site.patternRedirect(p) && !livePaths.has(site.normPath(p).toLowerCase()) && !site.closestPage(p) && !allSlugs.has(String(p).replace(/^\/blog\//, "")) && !fileExists(p)).length;
   const vitals = await site.vitalsByPath().catch(() => ({}));
   const lab = await require("./psi").labByPath().catch(() => ({}));
   const jsErr = await db.collection("js_errors").find({}).toArray().catch(() => []);
