@@ -51,9 +51,10 @@ function patternRedirect(raw) {
   // A whole srcset list requested as one address ("/img/u/x/480.webp 480w, /img/u/x/800.webp 800w"):
   // send it to the first image in the list.
   if (/\s\d+w,/.test(p)) return p.split(/\s/)[0];
-  // Junk stuck on the end of a link: "#section" encoded into the path, "&gsessionid=…", ";jsessionid=…".
-  const cut = p.replace(/[#&;].*$/, "");
-  if (cut && cut !== p) return normPath(cut);
+  // Junk stuck on the end of a link: "#section" encoded into the path, "&gsessionid=…", ";jsessionid=…",
+  // "=…". Only when what's left is a real page or post, so bot junk isn't sent anywhere.
+  const cut = normPath(p.replace(/[#&;=].*$/, ""));
+  if (cut !== normPath(p) && (PAGES.some((x) => x.path === cut) || /^\/blog\/[a-z0-9-]+$/.test(cut))) return cut;
   if (SITEMAP_GUESS.test(p) && p !== "/sitemap.xml") return "/sitemap.xml";
   // Old-site posts: /updates.php/<id>/<title> → the closest page by topic.
   const m = /^\/updates\.php\/\d+\/?(.*)$/i.exec(p);
