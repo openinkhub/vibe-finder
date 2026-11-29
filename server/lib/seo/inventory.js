@@ -136,7 +136,10 @@ async function buildFresh() {
   const lab = await require("./psi").labByPath().catch(() => ({}));
   const jsErr = await db.collection("js_errors").find({}).toArray().catch(() => []);
   const jsByPath = {};
-  for (const e of jsErr) jsByPath[e.path] = (jsByPath[e.path] || 0) + (e.hits || 1);
+  // "Loading chunk … failed" after a deploy is now retried and then fixed by a reload
+  // (frontend/src/lib/chunkReload.js), so those older reports are not counted as page errors.
+  const HANDLED = /ChunkLoadError|Loading (CSS )?chunk [\w-]+ failed/i;
+  for (const e of jsErr) if (!HANDLED.test(String(e.message || ""))) jsByPath[e.path] = (jsByPath[e.path] || 0) + (e.hits || 1);
   const pageImages = Object.fromEntries((await db.collection("page_images").find({}).toArray()).map((x) => [x.path, x]));
 
   const items = [];

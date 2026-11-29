@@ -125,7 +125,25 @@ async function pageHtml(urlPath) {
   const $ = cheerio.load(raw);
   applyOverrides($, ov, { title: page.metaTitle, description: page.metaDescription, canonical: page.canonical, image: "/og-image.webp" });
   if (!$('meta[name="author"]').length) $("head").append('<meta name="author" content="Rekha Krishnamurthy">');
+  // Hero photo: the one saved in the admin (Page heroes), else the page's own photo. Never an
+  // upload that happened to be baked into the snapshot: if that file is missing here, the
+  // browser shows nothing until the app starts, which delays the largest paint.
+  const wantHero = (hero && hero.image) || page.image;
+  if (urlPath !== "/" && wantHero) {
+    const heroImg = $("#root main img[fetchpriority='high']").first();
+    if (heroImg.length && heroImg.attr("src") !== wantHero) {
+      heroImg.attr("src", wantHero);
+      const set = srcSetFor(wantHero);
+      if (set) heroImg.attr("srcset", set); else heroImg.removeAttr("srcset");
+    }
+  }
   lateMain($);
+  // Semi-bold words in the opening paragraph (Jost 600) swap in late on slow phones and move the
+  // hero image below them (layout shift). Preload that weight on pages that use it up top.
+  const intro = $("#root main h1, #root main p.font-display").first().nextAll("p").first();
+  if (intro.find("strong.font-semibold, .font-semibold").length && !$('link[href*="jost-latin-600-normal"]').length) {
+    $("head").append('<link rel="preload" as="font" type="font/woff2" href="/fonts/jost-latin-600-normal.woff2" crossorigin>');
+  }
   // The home hero uses bold italic words; load that font early so the headline does not re-flow
   // (a re-flow after start-up was counted as a later, larger paint).
   const heroTitle = $("#top h2, #top p.font-display").filter((_, el) => $(el).find(".italic.font-bold").length).first();
