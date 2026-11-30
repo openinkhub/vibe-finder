@@ -37,7 +37,7 @@ const BUILT_IN = {
   "/updates.php/98080/makeover-artist-": "/", "/updates.php/97627/makeover-artist-": "/",
   "/archive": "/blog", "/course": "/makeup-course-training-bangalore", "/courses": "/makeup-course-training-bangalore", "/null": "/",
   "/terms-of-service": "/terms", "/terms-of-service.html": "/terms",
-  "/contactus": "/contact", "/contact.html": "/contact", "/get-in-touch": "/contact",
+  "/contactus": "/contact", "/contact.html": "/contact", "/get-in-touch": "/contact", "/pages/contact": "/contact", "/pages/contact-us": "/contact",
   "/en": "/", "/en/home": "/", "/en/index.html": "/", "/english": "/", "/main": "/", "/new": "/", "/old": "/",
   ...Object.fromEntries(Array.from({ length: 40 }, (_, n) => [`/blog${n + 1}`, "/blog"])),
 };
@@ -55,6 +55,9 @@ function patternRedirect(raw) {
   // "=…". Only when what's left is a real page or post, so bot junk isn't sent anywhere.
   const cut = normPath(p.replace(/[#&;=].*$/, ""));
   if (cut !== normPath(p) && (PAGES.some((x) => x.path === cut) || /^\/blog\/[a-z0-9-]+$/.test(cut))) return cut;
+  // A post address with an extra segment ("/blog/<post>/<anything>") → the post.
+  const post = /^(\/blog\/[a-z0-9-]+)\/[^/]+\/?$/.exec(p);
+  if (post) return post[1];
   if (SITEMAP_GUESS.test(p) && p !== "/sitemap.xml") return "/sitemap.xml";
   // Old-site posts: /updates.php/<id>/<title> → the closest page by topic.
   const m = /^\/updates\.php\/\d+\/?(.*)$/i.exec(p);
@@ -208,7 +211,7 @@ async function llmsTxt() {
 const num = (x, max) => (typeof x === "number" && isFinite(x) && x >= 0 && x < max ? x : undefined);
 async function recordVitals(b, ua) {
   const p = normPath(b.path).slice(0, 200);
-  const doc = { path: p, lcp: num(b.lcp, 120000), cls: num(b.cls, 50), inp: num(b.inp, 60000), fcp: num(b.fcp, 120000), ttfb: num(b.ttfb, 120000), mobile: /Mobi|Android|iPhone/i.test(ua || ""), at: new Date() };
+  const doc = { path: p, lcp: num(b.lcp, 120000), cls: num(b.cls, 50), inp: num(b.inp, 60000), fcp: num(b.fcp, 120000), ttfb: num(b.ttfb, 120000), v: b.v === 2 ? 2 : 1, mobile: /Mobi|Android|iPhone/i.test(ua || ""), at: new Date() };
   if ([doc.lcp, doc.cls, doc.inp, doc.fcp, doc.ttfb].every((v) => v === undefined)) return;
   await getDb().collection("vitals").insertOne(doc);
   for (const e of (Array.isArray(b.errors) ? b.errors : []).slice(0, 5)) {
@@ -240,8 +243,11 @@ async function vitalsByPath(days = 28) {
     m.score = vitalsScore(m);
     return m;
   };
-  for (const [p, list] of Object.entries(by)) out[p] = summarize(list);
-  out.__site = summarize(rows);
+  // Visits measured with the corrected beacon (v: 2, the web-vitals method) replace the older
+  // measurements once a page has at least 5 of them; until then all visits in the window count.
+  const current = (list) => { const n = list.filter((x) => x.v === 2); return n.length >= 5 ? n : list; };
+  for (const [p, list] of Object.entries(by)) { const use = current(list); out[p] = summarize(use); if (use !== list) out[p].method = "web-vitals v2"; }
+  out.__site = summarize(current(rows));
   return out;
 }
 

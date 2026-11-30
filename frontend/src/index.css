@@ -144,3 +144,5 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focu
 }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: #4A2530; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: top .15s; }
 .skip-link:focus { top: 12px; }
+/* Blog list: off-screen cards skip layout/paint until scrolled near (faster load and taps). */
+.blog-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }

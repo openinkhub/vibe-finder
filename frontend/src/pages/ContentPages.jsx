@@ -271,15 +271,12 @@ export const BlogPage = () => {
         <SeoIntro page={page} />
         <Section>
           <div id="blog-posts" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* 80+ cards: plain CSS cards (no per-card animation springs or scroll observers) keep taps fast (INP). */}
             {posts.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 0.08}>
-                <Link to={`/blog/${p.slug}`} data-testid={`blog-card-${i}`}>
-                  <TiltCard className="bg-white rounded-3xl overflow-hidden border border-[#F1DCE3] h-full">
-                    <img width="600" height="400" loading="lazy" decoding="async" src={imgUrl(p.featured_image)} srcSet={srcSetFor(p.featured_image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={p.alt_text || p.title} className="w-full h-48 object-cover" />
-                    <div className="p-6"><div className="font-mono text-[10px] uppercase tracking-wider text-[#C8215A]">{p.category} · {p.publish_date}</div><h3 className="font-display text-xl text-[#4A2530] mt-2">{p.title}</h3><p className="text-sm text-[#5C4E52] mt-2">{p.excerpt}</p><span className="mt-4 inline-flex items-center gap-1 text-sm text-[#C8215A]">Read more <ArrowUpRight size={14} /></span></div>
-                  </TiltCard>
-                </Link>
-              </Reveal>
+              <Link key={p.slug} to={`/blog/${p.slug}`} data-testid={`blog-card-${i}`} className="blog-card block bg-white rounded-3xl overflow-hidden border border-[#F1DCE3] h-full transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <img width="600" height="400" loading={i < 3 ? "eager" : "lazy"} decoding="async" src={imgUrl(p.featured_image)} srcSet={srcSetFor(p.featured_image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={p.alt_text || p.title} className="w-full h-48 object-cover" />
+                <div className="p-6"><div className="font-mono text-[10px] uppercase tracking-wider text-[#C8215A]">{p.category} · {p.publish_date}</div><h3 className="font-display text-xl text-[#4A2530] mt-2">{p.title}</h3><p className="text-sm text-[#5C4E52] mt-2">{p.excerpt}</p><span className="mt-4 inline-flex items-center gap-1 text-sm text-[#C8215A]">Read more <ArrowUpRight size={14} /></span></div>
+              </Link>
             ))}
           </div>
         </Section>

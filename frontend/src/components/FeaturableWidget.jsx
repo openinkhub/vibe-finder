@@ -4,7 +4,8 @@ const SCRIPT_ID = "featurable-embed-script";
 const WIDGET_ID = "featurable-a61c35eb-4509-43b0-bc41-4288aeff166a";
 
 // The Google-reviews widget script is heavy (~90 KB, ~600 ms of work on phones), so it loads
-// only when the reviews section is about to scroll into view.
+// only when the reviews section is about to scroll into view. Its space is reserved at the
+// height it usually renders (about 860 px on phones, 600–750 px wider) so the page below does not jump.
 export const FeaturableWidget = () => {
   const ref = useRef(null);
   useEffect(() => {
@@ -25,7 +26,7 @@ export const FeaturableWidget = () => {
     return () => io.disconnect();
   }, []);
 
-  return <div ref={ref} id={WIDGET_ID} data-featurable-async className="min-h-[320px]" data-testid="featurable-reviews-widget" />;
+  return <div ref={ref} id={WIDGET_ID} data-featurable-async className="min-h-[860px] sm:min-h-[600px] lg:min-h-[670px]" data-testid="featurable-reviews-widget" />;
 };
 
 export default FeaturableWidget;

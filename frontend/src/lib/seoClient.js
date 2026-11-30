@@ -23,12 +23,23 @@ export const dropServerOnlySchema = (path) => {
 // ── Real-visitor Core Web Vitals + JavaScript errors, sent once when the page is hidden ──
 export const startVitals = () => {
   if (typeof window === "undefined" || !("PerformanceObserver" in window) || window.location.pathname.startsWith("/admin")) return;
-  const m = { path: window.location.pathname, errors: [] };
+  // Measured the way Google's web-vitals library does (v: 2): times count from page activation
+  // (prerendered pages), LCP stops at the first tap or key press, and LCP/FCP are skipped for pages
+  // opened in a background tab.
+  const m = { path: window.location.pathname, errors: [], v: 2 };
+  let act = 0;
+  try { const nav0 = performance.getEntriesByType("navigation")[0]; act = (nav0 && nav0.activationStart) || 0; } catch { /* ignore */ }
+  const rel = (t) => Math.max(0, t - act);
+  let hiddenAt = document.visibilityState === "hidden" && !document.prerendering ? 0 : Infinity;
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && hiddenAt === Infinity) hiddenAt = performance.now(); }, { capture: true });
+  let lcpStop = Infinity;
+  const stopLcp = () => { if (lcpStop === Infinity) lcpStop = performance.now(); };
+  ["keydown", "click"].forEach((t) => window.addEventListener(t, stopLcp, { once: true, capture: true }));
   const observe = (type, cb, opts = {}) => {
     try { new PerformanceObserver((list) => list.getEntries().forEach(cb)).observe({ type, buffered: true, ...opts }); } catch { /* unsupported */ }
   };
-  observe("largest-contentful-paint", (e) => { m.lcp = e.startTime; });
-  observe("paint", (e) => { if (e.name === "first-contentful-paint") m.fcp = e.startTime; });
+  observe("largest-contentful-paint", (e) => { if (e.startTime < lcpStop && e.startTime < hiddenAt) m.lcp = rel(e.startTime); });
+  observe("paint", (e) => { if (e.name === "first-contentful-paint" && e.startTime < hiddenAt) m.fcp = rel(e.startTime); });
   let cls = 0, sess = 0, last = 0, first = 0;
   observe("layout-shift", (e) => {
     if (e.hadRecentInput) return;
@@ -38,7 +49,7 @@ export const startVitals = () => {
     m.cls = cls;
   });
   observe("event", (e) => { if (e.interactionId) m.inp = Math.max(m.inp || 0, e.duration); }, { durationThreshold: 40 });
-  try { const nav = performance.getEntriesByType("navigation")[0]; if (nav) m.ttfb = nav.responseStart; } catch { /* ignore */ }
+  try { const nav = performance.getEntriesByType("navigation")[0]; if (nav && nav.responseStart > 0) m.ttfb = rel(nav.responseStart); } catch { /* ignore */ }
   // "ResizeObserver loop..." is a harmless browser notice, not a site error.
   // Old-build "Loading chunk … failed" errors are handled by lib/chunkReload (retry, then reload).
   const handled = (x) => /ChunkLoadError|Loading (CSS )?chunk [\w-]+ failed/i.test(String(x || ""));
