@@ -62,7 +62,7 @@ const Navbar = ({ solid = false }) => {
       <div className="max-w-[1320px] mx-auto px-5 sm:px-6 md:px-10 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center shrink-0" data-testid="header-logo-link" aria-label="Rekha Krishnamurthy Makeup & Academy">
           <motion.img width="311" height="133" src={brand.logo} alt="Rekha Krishnamurthy Makeup & Academy" className="h-9 sm:h-10 md:h-12 w-auto" whileHover={{ rotateY: 12, scale: 1.04 }} transition={{ type: "spring", stiffness: 240, damping: 18 }} style={{ transformPerspective: 600 }} />
-        </Link>
+        <span className="sr-only">Rekha Krishnamurthy Makeup & Academy home</span></Link>
 
         <nav className="hidden lg:flex items-center gap-5 xl:gap-7" data-testid="desktop-nav">
           {headerMenu.map((m) => m.children ? <Dropdown key={m.label} m={m} pathname={pathname} linkCls={linkCls} /> : (

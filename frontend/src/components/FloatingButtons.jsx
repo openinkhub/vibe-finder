@@ -15,7 +15,7 @@ const FloatingButtons = () => {
         aria-label="Call"
         data-testid="floating-call-btn"
       >
-        <Phone size={20} className="sm:w-6 sm:h-6" />
+        <Phone size={20} className="sm:w-6 sm:h-6" /><span className="sr-only">Call Rekha</span>
       </motion.a>
       <motion.a
         whileHover={{ scale: 1.12, rotateY: 18 }}
@@ -27,7 +27,7 @@ const FloatingButtons = () => {
         aria-label="WhatsApp"
         data-testid="floating-whatsapp-btn"
       >
-        <FaWhatsapp size={22} className="sm:w-6 sm:h-6" />
+        <FaWhatsapp size={22} className="sm:w-6 sm:h-6" /><span className="sr-only">Chat with Rekha on WhatsApp</span>
       </motion.a>
     </div>
   );

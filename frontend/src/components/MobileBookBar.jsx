@@ -49,7 +49,7 @@ export const MobileBookBar = () => {
               aria-label="Chat on WhatsApp"
               data-testid="mobile-book-bar-whatsapp"
             >
-              <FaWhatsapp size={23} />
+              <FaWhatsapp size={23} /><span className="sr-only">Chat with Rekha on WhatsApp</span>
             </a>
           </div>
         </motion.div>

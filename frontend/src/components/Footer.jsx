@@ -33,6 +33,7 @@ const Footer = () => {
           <Reveal className="col-span-2 lg:col-span-4">
             <Link to="/" className="inline-block" data-testid="footer-logo-link" aria-label="Rekha Krishnamurthy Makeup & Academy">
               <motion.img width="311" height="133" src={brand.logo} alt="Rekha Krishnamurthy Makeup & Academy" className="h-12 sm:h-14 w-auto" whileHover={{ rotateY: 12, scale: 1.04 }} transition={{ type: "spring", stiffness: 240, damping: 18 }} style={{ transformPerspective: 600 }} />
+            <span className="sr-only">Rekha Krishnamurthy Makeup & Academy home</span>
             </Link>
             <p className="mt-6 text-sm sm:text-base text-[#5C4E52] leading-relaxed max-w-sm">Bridal, party & editorial makeup that reads flawless on camera and feels effortless in person. Serving brides across Bangalore.</p>
             <a href={brand.siteUrl} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#C8215A] hover:gap-2.5 transition-all" data-testid="footer-site-link">rekhakrishnamurthy.com <ArrowUpRight size={15} /></a>
@@ -56,6 +57,7 @@ const Footer = () => {
                   className="w-9 h-9 flex items-center justify-center rounded-full bg-white border border-[#F1DCE3] text-[#4A2530] hover:bg-[#D6245F] hover:text-white hover:-translate-y-0.5 transition-all"
                 >
                   <Icon size={15} />
+                  <span className="sr-only">{label}</span>
                 </a>
               ))}
             </div>
