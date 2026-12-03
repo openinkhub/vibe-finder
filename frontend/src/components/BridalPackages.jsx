@@ -129,7 +129,7 @@ const BridalPackages = () => (
               <Link to="/contact?service=Bridal" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#D6245F] text-white font-medium hover:bg-[#C81F57] transition-colors shadow-lg shadow-[#E62E6B]/25 w-full sm:w-auto" data-testid="bridal-pkg-book-btn">
                 <CalendarCheck size={17} /> Book Free Consult
               </Link>
-              <a href={brand.whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-[#E62E6B] text-[#C8215A] font-medium hover:bg-[#FBE9F0] transition-colors w-full sm:w-auto" data-testid="bridal-pkg-whatsapp-btn">
+              <a href={brand.whatsappUrl} target="_blank" rel="nofollow noreferrer" className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-[#E62E6B] text-[#C8215A] font-medium hover:bg-[#FBE9F0] transition-colors w-full sm:w-auto" data-testid="bridal-pkg-whatsapp-btn">
                 <FaWhatsapp size={17} /> WhatsApp Rekha
               </a>
             </div>
@@ -263,7 +263,7 @@ const BridalPackages = () => (
               Answers before you <span className="italic text-[#C8215A]">reach out</span>
             </h2>
             <p className="mt-4 text-sm text-[#5C4E52] leading-relaxed">Still have questions? Send a message on WhatsApp or fill the request form — Rekha usually replies within a few hours.</p>
-            <a href={brand.whatsappUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] text-white font-medium text-sm hover:bg-[#1eb959] transition-colors" data-testid="bridal-pkg-faq-whatsapp">
+            <a href={brand.whatsappUrl} target="_blank" rel="nofollow noreferrer" className="mt-6 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] text-white font-medium text-sm hover:bg-[#1eb959] transition-colors" data-testid="bridal-pkg-faq-whatsapp">
               <FaWhatsapp size={17} /> Ask on WhatsApp
             </a>
           </Reveal>

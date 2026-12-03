@@ -15,7 +15,7 @@ export const brand = {
   facebookUrl: "https://www.facebook.com/makeupbyrekhakrishnamurthy/",
   twitterUrl: "https://x.com/MakeupbyRekha",
   linkedinUrl: "https://www.linkedin.com/in/rekha-krishnamurthy-6b998839",
-  whatsappUrl: "https://wa.me/919845480507?text=Hello!%20I%20am%20looking%20for%20a%20makeup%20artist.",
+  whatsappUrl: "/whatsapp", // redirects to wa.me (see server.js); keeps link checkers off WhatsApp
 };
 
 export const navLinks = [

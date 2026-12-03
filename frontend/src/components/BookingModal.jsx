@@ -65,7 +65,7 @@ export const BookingModal = () => {
         <Suspense fallback={<div className="h-56" />}>
           <BookingForm isCourse={isCourse} service={service} source="popup" autoFocus />
         </Suspense>
-        <a href={brand.whatsappUrl} target="_blank" rel="noreferrer" className={`mt-4 inline-flex items-center gap-2 text-sm font-medium ${isCourse ? "text-white/85 hover:text-white" : "text-[#1c7a45] hover:text-[#25D366]"}`} data-testid="booking-modal-whatsapp"><FaWhatsapp size={16} /> Prefer WhatsApp? Chat with Rekha</a>
+        <a href={brand.whatsappUrl} target="_blank" rel="nofollow noreferrer" className={`mt-4 inline-flex items-center gap-2 text-sm font-medium ${isCourse ? "text-white/85 hover:text-white" : "text-[#1c7a45] hover:text-[#25D366]"}`} data-testid="booking-modal-whatsapp"><FaWhatsapp size={16} /> Prefer WhatsApp? Chat with Rekha</a>
       </div>
     </div>
   );

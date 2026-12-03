@@ -87,6 +87,16 @@ const textRoute = (type, fn) => ah(async (_q, res) => res.set("Cache-Control", "
 app.get("/sitemap.xml", textRoute("application/xml", site.sitemapXml));
 app.get("/robots.txt", textRoute("text/plain", site.robotsTxt));
 app.get("/llms.txt", textRoute("text/plain", site.llmsTxt));
+// WhatsApp chat links point here instead of straight at wa.me. WhatsApp answers crawlers and
+// link checkers with an error, so every page used to report "broken" WhatsApp links; robots.txt
+// keeps crawlers off /whatsapp, and visitors are sent on to the chat. Only Rekha's number is used.
+const WA_NUMBER = "919845480507";
+const WA_DEFAULT = "Hello! I am looking for a makeup artist.";
+app.get("/whatsapp", (req, res) => {
+  const text = String(req.query.text || WA_DEFAULT).slice(0, 1500);
+  res.set("X-Robots-Tag", "noindex, nofollow").set("Cache-Control", "no-store");
+  res.redirect(302, `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`);
+});
 require("./server/lib/seo/indexnow").keyRoute(app);
 
 // For AI agents: a read-only MCP server + its discovery card, and Markdown versions of pages.

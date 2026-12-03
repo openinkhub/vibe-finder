@@ -90,7 +90,7 @@ export const AuthorBio = () => {
             <a href={brand.facebookUrl} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook" className="inline-flex items-center gap-1.5 text-[#C8215A]"><FaFacebookF size={13} /></a>
             <a href={brand.twitterUrl} target="_blank" rel="noreferrer" aria-label="X" title="X" className="inline-flex items-center gap-1.5 text-[#C8215A]"><FaXTwitter size={13} /></a>
             <a href={brand.linkedinUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" className="inline-flex items-center gap-1.5 text-[#C8215A]"><FaLinkedinIn size={13} /></a>
-            <a href={brand.whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="inline-flex items-center gap-1.5 text-[#25D366]"><FaWhatsapp size={14} /></a>
+            <a href={brand.whatsappUrl} target="_blank" rel="nofollow noreferrer" aria-label="WhatsApp" title="WhatsApp" className="inline-flex items-center gap-1.5 text-[#25D366]"><FaWhatsapp size={14} /></a>
           </div>
         </div>
       </div>

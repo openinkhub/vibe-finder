@@ -128,7 +128,10 @@ async function logNotFound(p, referrer) {
 // ── robots.txt ──
 async function robotsTxt() {
   const s = await getSettings();
-  return s.robots_txt || defaultRobots();
+  const txt = s.robots_txt || defaultRobots();
+  // Keep crawlers off the WhatsApp redirect (see /whatsapp in server.js), even in a saved custom robots.txt.
+  if (/^\s*disallow:\s*\/whatsapp\b/im.test(txt)) return txt;
+  return /^user-agent:\s*\*\s*$/im.test(txt) ? txt.replace(/^(user-agent:\s*\*\s*)$/im, "$1\nDisallow: /whatsapp") : `User-agent: *\nDisallow: /whatsapp\n\n${txt}`;
 }
 // Does robots.txt (the `User-agent: *` group) allow this path?
 function robotsAllowsFn(txt) {

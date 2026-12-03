@@ -44,7 +44,7 @@ export const MobileBookBar = () => {
             <a
               href={brand.whatsappUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="nofollow noreferrer"
               className="w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#25D366] flex items-center justify-center text-white shadow-lg shadow-[#25D366]/30 shrink-0 active:scale-95 transition-transform"
               aria-label="Chat on WhatsApp"
               data-testid="mobile-book-bar-whatsapp"

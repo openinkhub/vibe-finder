@@ -40,7 +40,7 @@ const Footer = () => {
               <li className="flex items-center gap-3 text-sm"><Phone size={16} className="text-[#C8215A]" /><a href={`tel:${brand.phone.replace(/\s/g, "")}`} className="hover:text-[#C8215A]">{brand.phone}</a></li>
               <li className="flex items-center gap-3 text-sm"><MapPin size={16} className="text-[#C8215A]" /><span>{brand.location}</span></li>
               <li className="flex items-center gap-3 text-sm"><MapPin size={16} className="text-[#C8215A]" /><a href="https://share.google/nu7HoWg5cktHMEnHr" target="_blank" rel="noreferrer" className="hover:text-[#C8215A]" data-testid="footer-locate-google-link">Locate us on Google</a></li>
-              <li className="flex items-center gap-3 text-sm"><FaWhatsapp size={16} className="text-[#25D366] shrink-0" /><a href={brand.whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-[#25D366]">Chat on WhatsApp</a></li>
+              <li className="flex items-center gap-3 text-sm"><FaWhatsapp size={16} className="text-[#25D366] shrink-0" /><a href={brand.whatsappUrl} target="_blank" rel="nofollow noreferrer" className="hover:text-[#25D366]">Chat on WhatsApp</a></li>
               <li className="flex items-center gap-3 text-sm"><Mail size={16} className="text-[#C8215A] shrink-0" /><a href={`mailto:${brand.email}`} className="hover:text-[#C8215A] break-all">{brand.email}</a></li>
               <li className="flex items-center gap-3 text-sm"><Clock size={16} className="text-[#C8215A] shrink-0" /><span>Open daily, 9:00 AM – 9:00 PM</span></li>
             </ul>

@@ -20,9 +20,9 @@ const FloatingButtons = () => {
       <motion.a
         whileHover={{ scale: 1.12, rotateY: 18 }}
         whileTap={{ scale: 0.94 }}
-        href={`https://wa.me/${brand.whatsapp.replace(/[^0-9]/g, "")}`}
+        href={brand.whatsappUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="nofollow noreferrer"
         className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30"
         aria-label="WhatsApp"
         data-testid="floating-whatsapp-btn"
