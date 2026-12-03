@@ -10,6 +10,7 @@ const path = require("path");
 const https = require("https");
 const http = require("http");
 const cheerio = require("cheerio");
+const COURSE_FACTS = require("../src/content/courseFacts.json");
 
 const BUILD_DIR = path.join(__dirname, "..", "build");
 const SITE_URL = "https://rekhakrishnamurthy.com";
@@ -44,7 +45,11 @@ const buildJsonLd = (page) => {
   if (page.group === "Services") {
     entity = { "@context": "https://schema.org", "@type": "Service", serviceType: page.h1 || page.name, name: page.h1 || page.name, description: page.metaDescription, provider: { "@type": "Person", name: "Rekha Krishnamurthy" }, areaServed: "Bangalore, Karnataka, India", ...(page.offers ? { offers: page.offers.map((o) => ({ "@type": "Offer", name: o.name, price: o.price, priceCurrency: "INR", url: page.canonical, availability: "https://schema.org/InStock" })) } : {}) };
   } else if (page.group === "Academy") {
-    entity = { "@context": "https://schema.org", "@type": "Course", name: page.h1 || page.name, description: page.metaDescription, provider: { "@type": "Organization", name: "Rekha Krishnamurthy Makeup & Academy", sameAs: SITE_URL } };
+    // Offers and course instance as in Seo.jsx (fees/hours from content/courseFacts.json).
+    const f = COURSE_FACTS[page.path] || {};
+    entity = { "@context": "https://schema.org", "@type": "Course", name: page.h1 || page.name, description: page.metaDescription, url: page.canonical, provider: { "@type": "Organization", name: "Rekha Krishnamurthy Makeup & Academy", sameAs: SITE_URL },
+      offers: [{ "@type": "Offer", category: "Paid", priceCurrency: "INR", url: page.canonical, availability: "https://schema.org/InStock", ...(f.price ? { price: f.price } : {}) }],
+      hasCourseInstance: [{ "@type": "CourseInstance", courseMode: "Onsite", location: { "@type": "Place", name: "Rekha Krishnamurthy Makeup & Academy", address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" } }, instructor: { "@type": "Person", name: "Rekha Krishnamurthy" }, ...(f.workload ? { courseWorkload: f.workload } : {}), ...(f.schedule ? { courseSchedule: { "@type": "Schedule", description: f.schedule } } : {}) }] };
   } else if (page.group === "Guides") {
     entity = { "@context": "https://schema.org", "@type": "BlogPosting", headline: page.h1 || page.name, description: page.metaDescription, url: page.canonical, mainEntityOfPage: page.canonical, image: page.image, datePublished: page.date, dateModified: page.date, author: { "@type": "Person", name: "Rekha Krishnamurthy", url: `${SITE_URL}/about-us` }, publisher: { "@id": `${SITE_URL}/#organization` }, keywords: [page.keyphrase, ...(page.relatedKeywords || [])].filter(Boolean).join(", ") };
   } else if (page.path === "/about-us") {

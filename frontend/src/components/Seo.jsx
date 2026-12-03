@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadSeoOverrides, seoOverrideFor, dropServerOnlySchema } from "../lib/seoClient";
+import COURSE_FACTS from "../content/courseFacts.json";
 
 export const OG_IMAGE_ALT = "Makeup By Rekha Krishnamurthy";
 const SITE_URL = "https://rekhakrishnamurthy.com";
@@ -72,6 +73,22 @@ export const injectJsonLd = (id, data) => {
   el.textContent = JSON.stringify(data);
 };
 
+// Course offers and sessions for Course schema (fees and hours as stated on each course page;
+// frontend/scripts/inject-seo.js builds the same for the static HTML).
+const courseDetails = (page) => {
+  const f = COURSE_FACTS[page.path] || {};
+  const offer = { "@type": "Offer", category: "Paid", priceCurrency: "INR", url: page.canonical, availability: "https://schema.org/InStock", ...(f.price ? { price: f.price } : {}) };
+  const instance = {
+    "@type": "CourseInstance",
+    courseMode: "Onsite",
+    location: { "@type": "Place", name: "Rekha Krishnamurthy Makeup & Academy", address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" } },
+    instructor: { "@type": "Person", name: "Rekha Krishnamurthy" },
+    ...(f.workload ? { courseWorkload: f.workload } : {}),
+    ...(f.schedule ? { courseSchedule: { "@type": "Schedule", description: f.schedule } } : {}),
+  };
+  return { offers: [offer], hasCourseInstance: [instance] };
+};
+
 export const useJsonLd = (page, faq) => {
   useEffect(() => {
     if (!page) return;
@@ -116,7 +133,9 @@ export const useJsonLd = (page, faq) => {
         "@type": "Course",
         name: page.h1 || page.name,
         description: page.metaDescription,
+        url: page.canonical,
         provider: { "@type": "Organization", name: "Rekha Krishnamurthy Makeup & Academy", sameAs: SITE_URL },
+        ...courseDetails(page),
       });
     } else if (page.group === "Guides") {
       injectJsonLd("ld-json-entity", {

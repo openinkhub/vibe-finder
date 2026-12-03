@@ -70,7 +70,9 @@ async function offerCatalog() {
     itemOffered: { "@type": "Service", name: r.title, provider: { "@id": `${R.SITE_URL}/#localbusiness` } },
   }));
   if (!offers.length) return null;
-  return { "@context": "https://schema.org", "@type": "BeautySalon", "@id": `${R.SITE_URL}/#localbusiness`, hasOfferCatalog: { "@type": "OfferCatalog", name: "Makeup services and prices", url: `${R.SITE_URL}/#pricing`, itemListElement: offers } };
+  // Same business as the one in index.html's graph; name, phone and address repeated here because
+  // validators (e.g. Semrush) read each JSON-LD block on its own and require them on a LocalBusiness.
+  return { "@context": "https://schema.org", "@type": "BeautySalon", "@id": `${R.SITE_URL}/#localbusiness`, name: "Rekha Krishnamurthy Makeup & Academy", url: `${R.SITE_URL}/`, telephone: "+91-98454-80507", image: `${R.SITE_URL}/og-image.webp`, priceRange: "₹₹", address: { "@type": "PostalAddress", streetAddress: "1st Floor, 1314, 32nd Cross Rd, 1st Stage, Kumaraswamy Layout", addressLocality: "Bengaluru", addressRegion: "Karnataka", postalCode: "560078", addressCountry: "IN" }, hasOfferCatalog: { "@type": "OfferCatalog", name: "Makeup services and prices", url: `${R.SITE_URL}/#pricing`, itemListElement: offers } };
 }
 const clearAgentCache = () => { pricingCache = null; };
 
