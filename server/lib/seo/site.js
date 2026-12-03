@@ -254,7 +254,9 @@ async function vitalsByPath(days = 28) {
     // How many visits measured each metric (INP needs a tap, so many visits have none).
     m.n = Object.fromEntries(Object.keys(src).map((k) => [k, src[k].filter((x) => x[k] !== undefined && x[k] !== null).length]));
     // The speed score only uses metrics measured on at least 5 visits.
-    m.score = vitalsScore(Object.fromEntries(Object.entries(m).map(([k, x]) => [k, m.n[k] !== undefined && m.n[k] < 5 ? null : x])));
+    // A speed score needs LCP from at least 5 visits; without it the PageSpeed lab score is used
+    // (a score from server response time alone says little about how fast the page shows).
+    m.score = m.n.lcp >= 5 ? vitalsScore(Object.fromEntries(Object.entries(m).map(([k, x]) => [k, m.n[k] !== undefined && m.n[k] < 5 ? null : x]))) : null;
     // The slowest taps and what was tapped, to find the control behind a poor INP.
     m.slowTaps = list.filter((x) => x.inp >= 200).sort((a, b) => b.inp - a.inp).slice(0, 5).map((x) => ({ inp: Math.round(x.inp), el: x.inp_el || "(not recorded)", at: x.inp_at, mobile: x.mobile, when: x.at }));
     return m;
