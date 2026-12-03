@@ -11,6 +11,18 @@ import { srcSetFor } from "../lib/img";
 
 const Section = ({ children, className = "" }) => <section className={`max-w-[880px] mx-auto px-5 sm:px-6 md:px-10 pb-14 md:pb-20 ${className}`}>{children}</section>;
 
+// Related articles (same markup as the server-rendered version in server/lib/render.js).
+const RelatedPosts = ({ items }) => (items && items.length ? (
+  <nav aria-label="Related articles" className="mt-12 border-t border-[#F1DCE3] pt-8" data-testid="blog-related">
+    <h2 className="font-display text-2xl text-[#4A2530]">Related articles</h2>
+    <ul className="mt-4 grid sm:grid-cols-2 gap-3">
+      {items.map((r) => (
+        <li key={r.slug}><Link to={`/blog/${r.slug}`} className="block h-full rounded-2xl border border-[#F1DCE3] bg-white px-4 py-3 hover:border-[#E62E6B] transition-colors"><span className="block font-mono text-[10px] uppercase tracking-wider text-[#C8215A]">{r.category}</span><span className="block mt-1 text-sm sm:text-base text-[#4A2530] leading-snug">{r.title}</span></Link></li>
+      ))}
+    </ul>
+  </nav>
+) : null);
+
 const BlogPostPage = () => {
   const { slug } = useParams();
   // The server sends the post's data with the page (#rk-post), so the first render shows
@@ -99,6 +111,7 @@ const BlogPostPage = () => {
               <Link to={post.interlink_url} className="inline-flex items-center gap-1.5 mt-8 text-sm font-medium text-[#C8215A]" data-testid="blog-post-interlink">Explore this service →</Link>
             )}
           </Reveal>
+          <RelatedPosts items={post.related} />
           <div className="mt-10"><AuthorBio /></div>
         </Section>
       </div>

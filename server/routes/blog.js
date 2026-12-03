@@ -114,7 +114,7 @@ router.get("/blog/:slug", ah(async (req, res) => {
   if (target && slug === req.params.slug) throw new HttpError(404, "Post not found");
   const post = await posts().findOne({ slug: target && !target.startsWith("/blog/") ? "__none__" : slug }, { projection: { _id: 0 } });
   if (!post || (!isLive(post) && !(await isAdmin(req)))) throw new HttpError(404, "Post not found");
-  res.json({ ...post, schema: buildSchema(post) });
+  res.json({ ...post, schema: buildSchema(post), related: await require("../lib/relatedPosts").relatedFor(post) });
 }));
 
 const fields = (b, title) => ({
@@ -143,6 +143,7 @@ router.post("/blog", upload.single("file"), requireAdminOrApiKey, ah(async (req,
   const doc = { id: uuid(), slug, ...f, author: "Rekha Krishnamurthy", publish_date: b.publish_date || now.slice(0, 10), featured_image, order: 0, created_at: now, updated_at: now };
   await posts().insertOne({ ...doc });
   // Live now → tell IndexNow engines; scheduled posts are pinged on their publish date.
+  require("../lib/relatedPosts").clearRelated();
   if (isLive(doc)) indexNow.notify([`/blog/${slug}`, "/blog"], "new post");
   res.status(201).json(doc);
 }));
@@ -157,6 +158,7 @@ router.put("/blog/:id", requireAdmin, upload.single("file"), ah(async (req, res)
   const patch = { slug, ...fields(b, b.title), publish_date: b.publish_date || existing.publish_date, updated_at: nowIso() };
   if (req.file && req.file.originalname) patch.featured_image = await storeFeatured(req.file.buffer);
   const updated = clean(await posts().findOneAndUpdate({ id: req.params.id }, { $set: patch }, { returnDocument: "after" }));
+  require("../lib/relatedPosts").clearRelated();
   const pings = [];
   if (isLive(updated)) pings.push(`/blog/${updated.slug}`, "/blog");
   if (isLive(existing) && (existing.slug !== updated.slug || !isLive(updated))) pings.push(`/blog/${existing.slug}`, "/blog"); // old URL moved or unpublished
@@ -167,6 +169,7 @@ router.put("/blog/:id", requireAdmin, upload.single("file"), ah(async (req, res)
 router.delete("/blog/:id", requireAdmin, ah(async (req, res) => {
   const existing = await posts().findOne({ id: req.params.id });
   if (!(await posts().deleteOne({ id: req.params.id })).deletedCount) throw new HttpError(404, "Not found");
+  require("../lib/relatedPosts").clearRelated();
   if (existing && isLive(existing)) indexNow.notify([`/blog/${existing.slug}`, "/blog"], "post deleted");
   res.status(204).end();
 }));
