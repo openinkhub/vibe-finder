@@ -21,7 +21,7 @@ export const FeaturableWidget = () => {
     if (!("IntersectionObserver" in window) || !ref.current) { load(); return undefined; }
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
-    }, { rootMargin: "600px 0px" });
+    }, { rootMargin: "1500px 0px" });
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);

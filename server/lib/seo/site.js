@@ -15,7 +15,7 @@ const BUILT_IN = {
   "/sitemaps.xml": "/sitemap.xml",
   "/sitemap.txt": "/sitemap.xml",
   "/sitemap.html": "/sitemap.xml",
-  "/feed": "/blog",
+  "/feed": "/blog", "/rss": "/blog", "/rss.xml": "/blog", "/feed.xml": "/blog", "/atom.xml": "/blog", "/index.xml": "/blog",
   "/locations": "/contact",
   "/try-on": "/book-bridal-makeup-package-karnataka",
   "/legal": "/privacy",
@@ -44,7 +44,7 @@ const BUILT_IN = {
 
 // Address patterns that can't be listed one by one (checked after the exact list).
 // Returns the target path, or null.
-const SITEMAP_GUESS = /^\/((en|ru|de|fr|hi|in)\/)?(sitemap\/)?(sitemap(_index)?|news[-_]sitemap|sitemap[-_]?\d*)\.(xml|rss|txt)$/i;
+const SITEMAP_GUESS = /^\/([\w-]+\/)*(sitemap(_index)?|news[-_]sitemap|sitemap[-_]?\d*)\.(xml|rss|txt)$/i;
 function patternRedirect(raw) {
   let p = String(raw || "");
   try { p = decodeURIComponent(p); } catch { /* keep */ }
@@ -112,7 +112,9 @@ const normPath = (p) => {
 // Addresses that only bots and scanners ask for (other software's admin pages, backups,
 // job/legal pages of foreign sites…). They get a plain 404 and are not logged.
 const PROBE = /^\/(wp|wordpress|wp-[\w-]+|backup|backups|bk|bc|old|new|main|auth|admin\w*|\.env|\.git|cgi-bin|xmlrpc|phpmyadmin|careers|about\/careers|company\/careers|jobs|hiring|employment|join-us|join-our-team|join-the-team|work-with-us|work-here|opportunities|vacancies|talent|open-positions|recruitment|team|press|news|newsroom|collections|impressum|kontakt|ipfs|products\.json|__[\w-]+|ai\.txt|llm\.txt|security\.txt|news_sitemap\.xml|gtag\.js|gtm\.js|analytics\.js|seo|enquiries|content|studio|blog\/api-key|staff|wpx|v\d+|website|us|site\d*|media|store|shop|cms|portal|web|de|fr|ru|es|fonts|enhancecp|contact\/admin|\d{4}|this-page-does-not-exist[\w-]*|sa=\w*|BingSiteAuth\.xml|indexnow\.txt|humans\.txt|ads\.txt|app-ads\.txt|meta\.json)(\/|$)|\.(php|env|asp|aspx|jsp|cgi|ini|sql|zip|bak|gz|map)(\?|$)|^\/static\/(js|css)\//i;
-const isProbe = (p) => PROBE.test(String(p || ""));
+// Job-page scanners try dozens of careers addresses (/career, /open-roles, /about-us/jobs, …).
+const JOBS_PROBE = /^\/([\w-]+\/)?(careers?([-_][\w-]+)?|jobs?([-_][\w-]+)?|[\w-]*(openings|positions|vacanc(y|ies)|open-roles|open-jobs)|find-a-job|job-search|join|work-for-us)\/?$/i;
+const isProbe = (p) => PROBE.test(String(p || "")) || JOBS_PROBE.test(String(p || ""));
 // Image, script and style files of the old website. Answered "410 Gone" so search engines drop them.
 const OLD_ASSET = /^\/(images|img|js|css|assets|uploads)\/.+\.(jpe?g|png|gif|webp|svg|js|css)$/i;
 const isOldAsset = (p) => OLD_ASSET.test(String(p || "")) && !/^\/img\/u\//.test(String(p));
@@ -211,7 +213,7 @@ async function llmsTxt() {
 const num = (x, max) => (typeof x === "number" && isFinite(x) && x >= 0 && x < max ? x : undefined);
 async function recordVitals(b, ua) {
   const p = normPath(b.path).slice(0, 200);
-  const doc = { path: p, lcp: num(b.lcp, 120000), cls: num(b.cls, 50), inp: num(b.inp, 60000), fcp: num(b.fcp, 120000), ttfb: num(b.ttfb, 120000), v: b.v === 2 ? 2 : 1, mobile: /Mobi|Android|iPhone/i.test(ua || ""), at: new Date() };
+  const doc = { path: p, lcp: num(b.lcp, 120000), cls: num(b.cls, 50), inp: num(b.inp, 60000), fcp: num(b.fcp, 120000), ttfb: num(b.ttfb, 120000), v: b.v === 2 ? 2 : 1, inp_el: typeof b.inpEl === "string" ? b.inpEl.slice(0, 100) : undefined, inp_at: num(b.inpAt, 600000), mobile: /Mobi|Android|iPhone/i.test(ua || ""), at: new Date() };
   if ([doc.lcp, doc.cls, doc.inp, doc.fcp, doc.ttfb].every((v) => v === undefined)) return;
   await getDb().collection("vitals").insertOne(doc);
   for (const e of (Array.isArray(b.errors) ? b.errors : []).slice(0, 5)) {
@@ -241,6 +243,8 @@ async function vitalsByPath(days = 28) {
   const summarize = (list) => {
     const m = { samples: list.length, lcp: p75(list.map((x) => x.lcp)), cls: p75(list.map((x) => x.cls)), inp: p75(list.map((x) => x.inp)), fcp: p75(list.map((x) => x.fcp)), ttfb: p75(list.map((x) => x.ttfb)) };
     m.score = vitalsScore(m);
+    // The slowest taps and what was tapped, to find the control behind a poor INP.
+    m.slowTaps = list.filter((x) => x.inp >= 200).sort((a, b) => b.inp - a.inp).slice(0, 5).map((x) => ({ inp: Math.round(x.inp), el: x.inp_el || "(not recorded)", at: x.inp_at, mobile: x.mobile, when: x.at }));
     return m;
   };
   // Visits measured with the corrected beacon (v: 2, the web-vitals method) replace the older

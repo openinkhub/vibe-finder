@@ -31,7 +31,8 @@ export const startVitals = () => {
   try { const nav0 = performance.getEntriesByType("navigation")[0]; act = (nav0 && nav0.activationStart) || 0; } catch { /* ignore */ }
   const rel = (t) => Math.max(0, t - act);
   let hiddenAt = document.visibilityState === "hidden" && !document.prerendering ? 0 : Infinity;
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && hiddenAt === Infinity) hiddenAt = performance.now(); }, { capture: true });
+  let leftAt = Infinity;
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { const now = performance.now(); if (hiddenAt === Infinity) hiddenAt = now; if (leftAt === Infinity) leftAt = now; } }, { capture: true });
   let lcpStop = Infinity;
   const stopLcp = () => { if (lcpStop === Infinity) lcpStop = performance.now(); };
   ["keydown", "click"].forEach((t) => window.addEventListener(t, stopLcp, { once: true, capture: true }));
@@ -48,7 +49,18 @@ export const startVitals = () => {
     cls = Math.max(cls, sess);
     m.cls = cls;
   });
-  observe("event", (e) => { if (e.interactionId) m.inp = Math.max(m.inp || 0, e.duration); }, { durationThreshold: 40 });
+  // Slowest tap/key press, with what was tapped (tag, id/class, text) so a slow control can be found.
+  // A tap that takes the visitor away (WhatsApp, phone, Instagram) is only counted until the page was hidden.
+  const what = (el) => { try { const a = el && el.closest ? (el.closest("a,button,[role=button],input,select,textarea,label") || el) : el; if (!a) return ""; const href = a.getAttribute && a.getAttribute("href"); return `${a.nodeName.toLowerCase()}${a.id ? "#" + a.id : ""}${href ? "[" + href.replace(/[?#].*$/, "").slice(0, 40) + "]" : ""} ${(a.getAttribute && (a.getAttribute("aria-label") || a.getAttribute("data-testid"))) || (a.textContent || "").trim().slice(0, 30)}`.slice(0, 100); } catch { return ""; } };
+  // The tapped node may already be gone when the timing arrives (e.g. a menu icon swapped), so keep
+  // a description of the last thing pressed as a fallback.
+  let lastPressed = "";
+  ["pointerdown", "keydown"].forEach((t) => window.addEventListener(t, (ev) => { lastPressed = what(ev.target); }, { capture: true, passive: true }));
+  observe("event", (e) => {
+    if (!e.interactionId) return;
+    const d = Math.min(e.duration, Math.max(0, leftAt - e.startTime));
+    if (d > (m.inp || 0)) { m.inp = d; m.inpEl = (e.target && e.target.isConnected && what(e.target)) || lastPressed; m.inpAt = Math.round(e.startTime); }
+  }, { durationThreshold: 40 });
   try { const nav = performance.getEntriesByType("navigation")[0]; if (nav && nav.responseStart > 0) m.ttfb = rel(nav.responseStart); } catch { /* ignore */ }
   // "ResizeObserver loop..." is a harmless browser notice, not a site error.
   // Old-build "Loading chunk … failed" errors are handled by lib/chunkReload (retry, then reload).
