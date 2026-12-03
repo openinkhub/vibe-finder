@@ -102,11 +102,14 @@ require("./server/lib/seo/indexnow").keyRoute(app);
 // For AI agents: a read-only MCP server + its discovery card, and Markdown versions of pages.
 agent.mcpRoutes(app, express, ah);
 const { todayIST } = require("./server/lib/blogSeo");
+// Each page keeps only the CSS rules it uses inline; the full stylesheet loads without blocking.
+const CSS = require("./server/lib/criticalCss");
+const slim = (fn) => async () => CSS.apply(await fn());
 const renderPath = async (p) => {
-  if (p.startsWith("/blog/")) return R.cached(`blog:${p.slice(6)}`, () => R.blogHtml(p.slice(6), { buildSchema: blog.buildSchema }));
+  if (p.startsWith("/blog/")) return R.cached(`blog:${p.slice(6)}`, slim(() => R.blogHtml(p.slice(6), { buildSchema: blog.buildSchema })));
   // Keyed by the IST date so scheduled posts appear on the list from midnight.
-  if (/^\/(blog|archive)$/.test(p)) return R.cached(`list:${p}:${todayIST()}`, () => R.blogIndexHtml(p));
-  if (R.PAGE_BY_PATH[p]) return R.cached(`page:${p}`, () => R.pageHtml(p));
+  if (/^\/(blog|archive)$/.test(p)) return R.cached(`list:${p}:${todayIST()}`, slim(() => R.blogIndexHtml(p)));
+  if (R.PAGE_BY_PATH[p]) return R.cached(`page:${p}`, slim(() => R.pageHtml(p)));
   return null;
 };
 const sendMarkdown = (res, html, p) => res.status(200).set({ "Cache-Control": "public, max-age=300", Vary: "Accept", Link: agent.linkHeader(p) }).type("text/markdown; charset=utf-8").send(agent.htmlToMarkdown(html, R.SITE_URL + (p === "/" ? "" : p)));

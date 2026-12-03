@@ -45,4 +45,16 @@ registerWebMcpTools();
 loadSeoOverrides();
 // When the page arrived pre-rendered, let the browser paint it before the app takes over.
 const afterFirstPaint = (fn) => (hadSnapshot ? requestAnimationFrame(() => setTimeout(fn, 0)) : fn());
-preloadRoute(window.location.pathname).catch(() => {}).finally(() => afterFirstPaint(render));
+// Pages arrive with only the CSS rules they use (the full stylesheet loads without blocking; see
+// server/lib/criticalCss.js). The app's own markup can use other rules, so it waits for the full
+// stylesheet before replacing the page (at most 3 s).
+const fullCssReady = () => new Promise((resolve) => {
+  const has = () => [...document.styleSheets].some((s) => s.href && s.href.includes("/static/css/main."));
+  const link = document.querySelector('link[as="style"][href*="/static/css/main."]');
+  if (!link || has()) return resolve();
+  const done = () => resolve();
+  link.addEventListener("load", () => setTimeout(done, 0), { once: true });
+  link.addEventListener("error", done, { once: true });
+  setTimeout(done, 3000);
+});
+Promise.all([preloadRoute(window.location.pathname).catch(() => {}), fullCssReady()]).finally(() => afterFirstPaint(render));
