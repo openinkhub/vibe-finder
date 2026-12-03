@@ -149,10 +149,12 @@ async function pageHtml(urlPath) {
   const heroTitle = $("#top h2, #top p.font-display").filter((_, el) => $(el).find(".italic.font-bold").length).first();
   if (heroTitle.length) {
     if (!$('link[href*="playfair-display-latin-700-italic"]').length) $("head").append('<link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-latin-700-italic.woff2" crossorigin>');
-    // Show the headline once both of its fonts are ready, so it is drawn once at its final size.
+    // Show the headline once both of its fonts are ready, so it is first drawn at its final size. If it
+    // were drawn earlier without the bold-italic words, the app's re-draw (full size) would count as a
+    // second, later largest paint (LCP). index.html gives these fonts a 3 s block period to match.
     heroTitle.attr("id", "rk-hero-title").attr("style", "visibility:hidden");
     $("head").append('<noscript><style>#rk-hero-title{visibility:visible!important}</style></noscript>');
-    $("body").append('<script>(function(){var e=document.getElementById("rk-hero-title");if(!e)return;var d=0;function s(){if(d)return;d=1;e.style.visibility=""}try{Promise.all([document.fonts.load(\'500 40px "Playfair Display"\'),document.fonts.load(\'italic 700 40px "Playfair Display"\')]).then(s,s)}catch(x){s()}setTimeout(s,1500)})()</script>');
+    $("body").append('<script>(function(){var e=document.getElementById("rk-hero-title");if(!e)return;var d=0;function s(){if(d)return;d=1;e.style.visibility=""}try{Promise.all([document.fonts.load(\'500 40px "Playfair Display"\'),document.fonts.load(\'italic 700 40px "Playfair Display"\')]).then(s,s)}catch(x){s()}setTimeout(s,3000)})()</script>');
   }
   $("#rk-page-images").remove();
   $("body").append(heroBoot(heroes));

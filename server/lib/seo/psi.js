@@ -135,7 +135,10 @@ async function run(paths, { force = false } = {}) {
 
 async function labByPath() {
   const rows = await col().find({}, { projection: { _id: 0 } }).toArray();
-  return Object.fromEntries(rows.map((r) => [r.path, r]));
+  // If a page has more than one saved result, the newest one counts.
+  const out = {};
+  for (const r of rows) if (!out[r.path] || new Date(r.at || 0) > new Date(out[r.path].at || 0)) out[r.path] = r;
+  return out;
 }
 
 const status = () => ({ ...state });
