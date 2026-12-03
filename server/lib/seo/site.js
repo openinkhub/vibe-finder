@@ -242,7 +242,10 @@ async function vitalsByPath(days = 28) {
   const out = {};
   const summarize = (list) => {
     const m = { samples: list.length, lcp: p75(list.map((x) => x.lcp)), cls: p75(list.map((x) => x.cls)), inp: p75(list.map((x) => x.inp)), fcp: p75(list.map((x) => x.fcp)), ttfb: p75(list.map((x) => x.ttfb)) };
-    m.score = vitalsScore(m);
+    // How many visits measured each metric (INP needs a tap, so many visits have none).
+    m.n = Object.fromEntries(["lcp", "cls", "inp", "fcp", "ttfb"].map((k) => [k, list.filter((x) => x[k] !== undefined && x[k] !== null).length]));
+    // The speed score only uses metrics measured on at least 5 visits.
+    m.score = vitalsScore(Object.fromEntries(Object.entries(m).map(([k, x]) => [k, m.n[k] !== undefined && m.n[k] < 5 ? null : x])));
     // The slowest taps and what was tapped, to find the control behind a poor INP.
     m.slowTaps = list.filter((x) => x.inp >= 200).sort((a, b) => b.inp - a.inp).slice(0, 5).map((x) => ({ inp: Math.round(x.inp), el: x.inp_el || "(not recorded)", at: x.inp_at, mobile: x.mobile, when: x.at }));
     return m;

@@ -359,10 +359,13 @@ const CHECKS = [
 // Real-visitor data (75th percentile) when at least 5 visits were measured; otherwise the latest
 // PageSpeed lab test (mobile). INP has no lab equivalent, so Total Blocking Time stands in.
 function vital(v, key, good, ok, fmt, lab) {
-  const real = v && v.samples >= 5 && v[key] !== undefined && v[key] !== null;
+  // Real-visitor data counts once at least 5 visits measured this metric (a 75th percentile of one
+  // or two taps is just those taps); until then the PageSpeed lab result is used.
+  const nk = v && v.n && key in v.n ? v.n[key] : v && v.samples;
+  const real = v && v.samples >= 5 && nk >= 5 && v[key] !== undefined && v[key] !== null;
   if (real) {
     const x = v[key];
-    return good(x) ? pass(fmt(x), `75th percentile of ${v.samples} visits`) : ok(x) ? warn(fmt(x), "Needs improvement", "See the speed cards in SEO → Page report") : fail(fmt(x), "Poor", "See the speed cards in SEO → Page report");
+    return good(x) ? pass(fmt(x), `75th percentile of ${nk} visits`) : ok(x) ? warn(fmt(x), "Needs improvement", "See the speed cards in SEO → Page report") : fail(fmt(x), "Poor", "See the speed cards in SEO → Page report");
   }
   const L = lab && lab.item && lab.item.lab;
   const lk = lab && lab.key;
