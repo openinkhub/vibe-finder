@@ -12,7 +12,7 @@ const site = require("./site");
 const { getSettings } = require("./settings");
 const { runChecks } = require("./checks");
 
-const STATIC_OK = /^\/(robots\.txt|llms(-full)?\.txt|sitemap\.xml|favicon.*|logo.*|og-image\.webp|sample-face\.jpg|api\/files\/.*|static\/.*)$/;
+const STATIC_OK = /^\/(robots\.txt|llms(-full)?\.txt|sitemap\.xml|favicon.*|logo.*|og-image\.webp|sample-face\.jpg|api\/files\/.*|static\/.*|whatsapp)$/; // /whatsapp = redirect to the WhatsApp chat (server.js)
 
 // Visible question-and-answer pairs inside a "Frequently asked questions" section:
 // a heading ending in "?" followed by its answer text.

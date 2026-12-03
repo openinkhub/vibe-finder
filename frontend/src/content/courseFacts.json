@@ -1,4 +1,15 @@
 {
-  "/professional-makeup-artist-course-bangalore": { "price": 150000, "workload": "PT120H", "schedule": "20 sessions, 11 AM – 5 PM" },
-  "/bridal-makeup-course-bangalore": { "price": 100000, "workload": "PT60H" }
+  "/professional-makeup-artist-course-bangalore": {
+    "price": 150000,
+    "workload": "PT120H",
+    "schedule": "20 sessions, 11 AM – 5 PM"
+  },
+  "/bridal-makeup-course-bangalore": {
+    "price": 100000,
+    "workload": "PT60H"
+  },
+  "/self-grooming-classes": {
+    "price": 10000,
+    "schedule": "Hands-on sessions, 1:1 or group; starting ₹10,000 per session"
+  }
 }
