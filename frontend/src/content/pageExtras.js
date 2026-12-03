@@ -268,7 +268,7 @@ export const pageExtras = {
   "/cookies": {
     sections: [
       { h: "How This Cookie Policy Applies", p: [
-        "This cookie policy explains how the site uses cookies and like tools, such as Google Analytics, Google Tag Manager and tools that count visits. They help us see how people use the site, so we can make it work better.",
+        "In short, this page explains how the site uses cookies and like tools, such as Google Analytics, Google Tag Manager and tools that count visits. They help us see how people use the site, so we can make it work better.",
         "Analytics and advertising cookies stay off until you choose. On your first visit, a banner asks you to accept or decline them. If you decline, Google tools only receive cookieless signals. You can change your choice at any time with the \"Cookie settings\" link at the bottom of every page.",
         "You can also turn cookies off in your browser settings. However, some parts of the site may not work as intended if you do so. Full details are in the [Privacy Policy](/privacy), section 1.4.",
       ] },

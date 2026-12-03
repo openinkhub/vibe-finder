@@ -268,6 +268,39 @@ const CHECKS = [
     const spots = [["title", i.meta.title], ["H1", i.h1s[0]], ["first paragraph", i.firstParagraph], ["a subheading", i.subheadings.join(" ")]].filter(([, t]) => T.termCoverage(t || "", [i.keyphrase]).share >= 0.6).map(([n]) => n);
     return spots.length >= 3 ? pass(spots.join(", ")) : warn(spots.join(", ") || "none", "Keyphrase missing from key places", "Use it in the title, H1, first paragraph and one subheading");
   }),
+  // Checklist KPI-032 (answer-first opening): the opening paragraph says what the page offers, in
+  // plain words and with the page's topic, before any background. For posts this is the key takeaway.
+  C("first_paragraph", "First paragraph", "content", 2, false, (i) => {
+    if (i.data && i.data.listing) return pass("Listing page", "Opens with the list it introduces");
+    const fp = i.firstParagraph || "";
+    if (!fp) return warn("Missing", "No opening paragraph found", "Start the page with a short paragraph that answers what the page is about");
+    const n = T.words(fp).length;
+    const topic = i.keyphrase ? T.termCoverage(fp, [i.keyphrase]).share >= 0.6 : true;
+    const issues = [];
+    if (!topic) issues.push("does not use the keyphrase");
+    if (n > 70) issues.push(`is long (${n} words)`);
+    if (n < 12) issues.push(`is very short (${n} words)`);
+    if (/\?\s*$/.test(T.sentences(fp)[0] || "") && T.sentences(fp).length < 2) issues.push("asks a question without answering it");
+    return issues.length ? warn(`${n} words`, `The opening paragraph ${issues.join(", ")}`, "Open with 1–3 sentences that use the keyphrase and answer what the visitor came for") : pass(`${n} words`, "Uses the keyphrase and gets to the point");
+  }),
+  // Checklist KPI-151 (AEO direct answer coverage) and KPI-153 (answer extractability): the opening
+  // sentence and each FAQ answer lead with the answer, short enough to be quoted on their own.
+  C("direct_answer", "AEO direct answer", "content", 2, false, (i) => {
+    if (i.data && i.data.listing) return pass("Listing page");
+    const first = (T.sentences(i.firstParagraph || "")[0] || "").trim();
+    const fw = T.words(first).length;
+    const issues = [];
+    if (!first) issues.push("no opening sentence");
+    else {
+      if (/\?\s*$/.test(first)) issues.push("the opening sentence is a question");
+      if (fw > 35) issues.push(`the opening sentence is long (${fw} words)`);
+      if (i.keyphrase && T.termCoverage(first, [i.keyphrase]).share < 0.5) issues.push("the opening sentence does not name the topic");
+    }
+    const faqs = (i.faqPairs || []).filter((f) => f && f.a);
+    const slow = faqs.filter((f) => T.words(T.sentences(f.a)[0] || f.a).length > 40 || /^(well|so|it depends|that depends|good question)\b/i.test(String(f.a).trim()));
+    if (slow.length) issues.push(`${slow.length} FAQ answer(s) don't start with the answer`);
+    return issues.length ? warn(issues.length === 1 ? "1 issue" : `${issues.length} issues`, issues.join("; "), "Start with a short sentence that answers directly and names the topic; keep FAQ answers' first sentence under 40 words") : pass(faqs.length ? `Opening + ${faqs.length} FAQ answers` : "Opening sentence", "Answers first, quotable on its own");
+  }),
   C("freshness", "Content freshness", "content", 2, false, (i) => {
     const d = i.updated || i.date;
     if (!d) return na("No date");
@@ -352,7 +385,7 @@ function vital(v, key, good, ok, fmt, lab) {
 const KPI = {
   page_name: "KPI-001", publish_date: "KPI-002", author: "KPI-003", seo_title: "KPI-004", meta_description: "KPI-005", slug: "KPI-006",
   canonical: "KPI-007", keyphrase: "KPI-008", search_intent: "KPI-009", serp_view: "KPI-010", open_graph: "KPI-014", twitter_card: "KPI-015",
-  h1: "KPI-017", entity_coverage: "KPI-019", semantic_coverage: "KPI-020", topical_relevance: "KPI-021", keyword_density: "KPI-022",
+  h1: "KPI-017", entity_coverage: "KPI-019", semantic_coverage: "KPI-020", topical_relevance: "KPI-021", keyword_density: "KPI-022", first_paragraph: "KPI-032", direct_answer: "KPI-151, KPI-153",
   word_count: "KPI-023", uniqueness: "KPI-024", freshness: "KPI-030", faq_optimization: "KPI-036", excerpt: "KPI-037", paragraph_length: "KPI-039",
   sentence_length: "KPI-040", transition_words: "KPI-042", inclusive_language: "KPI-043", cannibalization: "KPI-045", internal_links: "KPI-049",
   anchor_text: "KPI-050", crawl_depth: "KPI-054", breadcrumb_schema: "KPI-055", outbound_links: "KPI-056", broken_links: "KPI-058",

@@ -158,7 +158,7 @@ export const guideBodies = {
     ],
     faq: [
       ["Can a makeup artist do makeup for my family too?", "Yes. Family and guests can book with the bride, and Rekha schedules them around her ready time."],
-      ["How many people can Rekha do on the wedding morning?", "It depends on the ready time and the looks requested. Share the numbers early, so Rekha can plan the timings."],
+      ["How many people can Rekha do on the wedding morning?", "That is set by your ready time and the looks requested, so share the number of people early and Rekha will plan the timings and team."],
       ["Is hair styling included with wedding makeup?", "Yes. Rekha's bridal makeup includes hair styling, lashes, extensions as needed and draping."],
     ],
   },

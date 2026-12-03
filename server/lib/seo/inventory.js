@@ -78,7 +78,9 @@ function parse(html) {
   const images = content.find("img").map((_, im) => ({ src: $(im).attr("src") || "", alt: ($(im).attr("alt") || "").trim(), width: $(im).attr("width"), height: $(im).attr("height"), loading: $(im).attr("loading") })).get();
   const h1s = root.find("h1").map((_, h) => $(h).text().replace(/\s+/g, " ").trim()).get();
   const subheadings = content.find("h2, h3").map((_, h) => $(h).text().replace(/\s+/g, " ").trim()).get();
-  const paragraphs = content.find("p").map((_, p) => $(p).text().replace(/\s+/g, " ").trim()).get().filter((x) => T.words(x).length >= 3);
+  // Body paragraphs. Display lines styled as headings (the hero tagline, p.font-display) and small
+  // labels (p.font-mono) are not paragraphs, so the "first paragraph" is the real opening text.
+  const paragraphs = content.find("p").filter((_, p) => !/\bfont-(display|mono)\b/.test($(p).attr("class") || "")).map((_, p) => $(p).text().replace(/\s+/g, " ").trim()).get().filter((x) => T.words(x).length >= 3);
   // Sections: words between consecutive H2/H3 headings.
   const sections = [];
   let curWords = 0;

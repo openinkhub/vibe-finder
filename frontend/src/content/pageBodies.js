@@ -712,7 +712,7 @@ export const pageBodies = {
     faq: [
       ["What does Rekha's engagement makeup include?", "Both HD and Airbrush engagement makeup include full-face makeup and premium lashes. They also include hair styling, extensions as needed and draping at your venue. However, outfit or saree changes and waiting time cost extra."],
       ["Can engagement makeup be different from bridal makeup?", "Yes. Rekha plans your engagement look on its own, based on your outfit, jewels, venue and how defined you want it."],
-      ["Should I choose HD or Airbrush for my engagement?", "It depends on your skin, the finish you want, the setting and the photos."],
+      ["Should I choose HD or Airbrush for my engagement?", "Choose HD for a natural, skin-like finish and airbrush for longer wear in heat or long events. The right one depends on your skin, the setting and the photos."],
       ["Can I request a natural engagement look?", "Yes. Before Rekha sets the look, tell her how much coverage and definition you want."],
       ["Is hair styling included in engagement makeup?", "Yes, hair styling and hair extensions as required are part of the engagement makeup service."],
     ],
