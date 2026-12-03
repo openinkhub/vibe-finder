@@ -244,9 +244,15 @@ async function vitalsByPath(days = 28) {
   for (const r of rows) (by[r.path] = by[r.path] || []).push(r);
   const out = {};
   const summarize = (list) => {
-    const m = { samples: list.length, lcp: p75(list.map((x) => x.lcp)), cls: p75(list.map((x) => x.cls)), inp: p75(list.map((x) => x.inp)), fcp: p75(list.map((x) => x.fcp)), ttfb: p75(list.map((x) => x.ttfb)) };
+    // LCP and FCP only from visits measured with the corrected beacon (v: 2): the older one also
+    // counted pages opened in background tabs and kept updating LCP after the first tap, so its
+    // values run high. TTFB, CLS and INP were measured the same way by both.
+    const v2 = list.filter((x) => x.v === 2);
+    const src = { lcp: v2, fcp: v2, cls: list, inp: list, ttfb: list };
+    const m = { samples: list.length };
+    for (const k of Object.keys(src)) m[k] = p75(src[k].map((x) => x[k]));
     // How many visits measured each metric (INP needs a tap, so many visits have none).
-    m.n = Object.fromEntries(["lcp", "cls", "inp", "fcp", "ttfb"].map((k) => [k, list.filter((x) => x[k] !== undefined && x[k] !== null).length]));
+    m.n = Object.fromEntries(Object.keys(src).map((k) => [k, src[k].filter((x) => x[k] !== undefined && x[k] !== null).length]));
     // The speed score only uses metrics measured on at least 5 visits.
     m.score = vitalsScore(Object.fromEntries(Object.entries(m).map(([k, x]) => [k, m.n[k] !== undefined && m.n[k] < 5 ? null : x])));
     // The slowest taps and what was tapped, to find the control behind a poor INP.
