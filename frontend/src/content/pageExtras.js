@@ -64,6 +64,7 @@ export const pageExtras = {
         "Hair styling and saree or lehenga draping are included. Extra touch-ups and family makeup can be added, so tell Rekha what you need when you send your request.",
         "Also, if you need makeup for more than one person, list them all in one request. Then Rekha can plan the order and the time each look needs, so no one is rushed on the day. In short, one clear list saves time for everyone.",
         "Finally, if you are not sure which service fits, just tell Rekha about the day. She will point you to the right page and the right look. Then you can book with a clear plan.",
+        "Planning a wedding? The [Bangalore wedding vendor guide](/bridal-makeup-artist-bangalore#wedding-vendor-guide) lists local venues, photographers, decorators, mehendi artists, caterers and more.",
       ] },
     ],
     faq: [

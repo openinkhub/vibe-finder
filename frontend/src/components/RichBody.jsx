@@ -36,7 +36,7 @@ const Cta = ({ c }) => {
 
 export const Block = ({ s, i }) => (
   <Reveal delay={Math.min(i, 3) * 0.05}>
-    <div className="space-y-4 scroll-mt-28" id={s.terms ? "booking-terms" : undefined} data-testid={`body-section-${i}`}>
+    <div className="space-y-4 scroll-mt-28" id={s.id || (s.terms ? "booking-terms" : undefined)} data-testid={`body-section-${i}`}>
       <H>{s.h}</H>
       {s.sub && <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#C8215A]">{s.sub}</p>}
       {s.quote && <p className="font-display italic text-xl sm:text-2xl text-[#C8215A] border-l-2 border-[#E62E6B] pl-4">{s.quote}</p>}
@@ -69,6 +69,24 @@ export const Block = ({ s, i }) => (
                 <span className="px-2.5 py-1 rounded-full bg-[#FBE9F0] text-[#C8215A] text-xs font-semibold">{svc}</span>
               </div>
               <p className="text-sm text-[#5C4E52] mt-3 leading-relaxed">{desc}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {s.vendors && (
+        <div className="space-y-6" data-testid="body-vendors">
+          {s.vendors.map((g) => (
+            <div key={g.title} className="bg-white rounded-3xl border border-[#F1DCE3] p-5 sm:p-6">
+              <h3 className="font-display text-xl text-[#4A2530]">{g.title} in Bangalore</h3>
+              <ul className="mt-3 divide-y divide-[#FBE9F0]">
+                {g.list.map(([name, url, desc]) => (
+                  <li key={name} className="py-3">
+                    <a href={url} target="_blank" rel="nofollow noopener noreferrer" className="font-medium text-[#C8215A] underline decoration-[#E62E6B]/40 underline-offset-2 hover:decoration-[#E62E6B]">{name}</a>
+                    <span className="ml-2 text-xs text-[#6E6266]">{url.includes("instagram.com") ? "Instagram" : url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}</span>
+                    <p className="text-sm text-[#5C4E52] mt-1">{desc}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>

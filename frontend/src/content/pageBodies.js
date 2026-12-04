@@ -1,3 +1,78 @@
+// Bangalore wedding vendor guide (bridal makeup page). Each entry: [name, own website or official
+// Instagram, short description in our own words]. Rekha is not affiliated with any of them.
+const IG = (h) => `https://www.instagram.com/${h}/`;
+const VENDOR_GUIDE = [
+  { title: "Wedding Venues", list: [
+    ["The Tamarind Tree", "https://www.thetamarindtree.in/", "Heritage-style venue off Kanakapura Road with old-world buildings and garden spaces, especially popular for traditional South Indian weddings."],
+    ["Jayamahal Palace Hotel", "https://www.jayamahalpalace.com/", "Heritage hotel near Cantonment with wide lawns, so it suits large receptions close to the city centre."],
+    ["Aura by Area 83", "https://www.area83.in/", "Lawn, glasshouse and lakeside spaces on Bannerghatta Road for outdoor day and evening functions."],
+    ["The Leela Bhartiya City", "https://www.theleela.com/the-leela-bhartiya-city-bengaluru/weddings", "Luxury hotel in North Bengaluru with ballrooms and lawns; it also has rooms for out-of-town guests."],
+    ["The King's Meadows", "https://www.thekingsmeadows.com/", "Vidyaranyapura venue with open lawns, an auditorium and banquet halls under one roof."],
+  ] },
+  { title: "Wedding Photos and Films", list: [
+    ["Artsylens", "https://www.artsylens.co.in/", "Candid wedding photos and films that cover every function, from haldi to reception."],
+    ["The Richie Films", "https://www.richiefilms.com/", "Wedding photos with a strong focus on film-style highlight videos."],
+    ["Israni Photography", "https://www.israniphotography.com/", "Candid and traditional wedding coverage; also offers pre-wedding shoots."],
+    ["Pixel Stream Studios", "https://www.pixelstream.in/", "Photo and video team for weddings, receptions and couple shoots."],
+    ["Artistic Pictures", "https://www.artisticpicturesproduction.com/", "Wedding photos and films with a natural, real-moments feel."],
+  ] },
+  { title: "Wedding Décor", list: [
+    ["Melting Flowers", "https://www.meltingflowers.com/", "Wilson Garden floral studio known for fresh-flower mandaps and stage décor."],
+    ["Unique Events", "https://www.theuniqueevents.com/", "Simple, elegant wedding setups planned around each family's taste."],
+    ["Just Rajanish Fusion Flowers", IG("justrajanishfusionflowers"), "Floral design team for mandap, stage and venue décor."],
+    ["Decor by Aditya", IG("decorbyaditya"), "Décor for weddings and home functions, from mandaps to entrance styling."],
+    ["Kraftstar Management", "https://www.kraftstarmanagement.com/", "Event décor and stage setups for functions such as sangeets and receptions."],
+  ] },
+  { title: "Mehendi Artists", list: [
+    ["Shah Mehandi Arts", IG("shahmehandiart_official"), "Bridal and guest mehendi team that visits homes and venues across Bangalore."],
+    ["Pushpa Mehndi Arts", "https://www.pushpamehndiarts.com/", "Bridal mehndi, especially detailed full-hand and feet designs."],
+    ["Laxman Mehendi Artist", IG("laxman_bridalmehndiartist"), "Indiranagar-based artist for bridal and family mehendi."],
+    ["Arun Mehandi Art", IG("arun_mehandi_art_123"), "Bridal and party mehendi in traditional and modern patterns."],
+    ["Suraj Mehandi Artist", IG("suraj.mehandi_artist"), "South Bangalore mehendi artist for brides and their families."],
+  ] },
+  { title: "Caterers", list: [
+    ["Sri Hariharasuta Caterers", IG("sri_hariharasutacaterers"), "Traditional South Indian wedding meals, including banana-leaf service."],
+    ["The BBQ Catering Company", "https://www.thebbqcatering.com/", "Live counters such as barbecue and grill stations for receptions and sangeets."],
+    ["Barbeque Nation", "https://www.barbequenation.com/", "The restaurant chain's outdoor catering for live-grill wedding menus."],
+    ["The Creative Kitchen", "https://www.thecreativekitchen.co.in/", "Jayanagar caterer with multi-cuisine menus for weddings and parties."],
+    ["Ashirwad Caterers", IG("ashirwadcaterersofficial"), "Sahakar Nagar caterer for wedding and reception meals."],
+  ] },
+  { title: "Wedding Planners", list: [
+    ["Bowtie Hospitality", "https://www.bowtiehospitality.in/", "Full wedding planning, from venue and vendors to guest care."],
+    ["Oh Yes Events", "https://www.ohyesevents.com/", "Wedding planning and décor for city weddings, and also for destination weddings."],
+    ["Poonam Mayank Sharma", "https://www.poonammayanksharma.co.in/", "Wedding planner and floral designer behind Flowers by Design."],
+    ["Shobha Creations", "https://www.shobhacreations.in/", "Planning and décor for traditional weddings and family functions."],
+    ["Bling It On", "https://www.blingiton.in/", "Wedding planning and design with a focus on themed weddings."],
+  ] },
+  { title: "Bridal Wear", list: [
+    ["Mysore Saree Udyog", "https://www.mysoresareeudyog.com/", "Long-running silk saree house, a go-to for Kanjeevaram and Mysore silk bridal sarees."],
+    ["Roopali Bhakthavatsala", IG("roopalibofficial"), "Bangalore designer label for bridal and occasion wear."],
+    ["Ela by Jisha", IG("ela_by_jisha"), "Made-to-measure bridal wear such as sarees, lehengas, anarkalis and gowns."],
+    ["Seema Singh Design Studio", "https://www.seemasinghdesignstudio.com/", "Designer studio for bridal lehengas and occasion outfits."],
+    ["Elan Design Studio", "https://www.elandesignstudio.in/", "Commercial Street boutique for couture bridal gowns and dresses."],
+  ] },
+  { title: "Bridal Jewellery", list: [
+    ["Ravi's Wedding Collection", IG("raviswedding"), "Store for bridal jewellery sets; it also stocks wedding accessories."],
+    ["Pihtara Jewels", "https://www.pihtarajewels.com/", "Bangalore label for bridal and festive jewellery."],
+    ["Tarinika", "https://www.tarinika.in/", "Online brand for antique-finish and temple-style jewellery."],
+    ["Reia Diamonds", "https://reia.diamonds/", "Lab-grown diamond jewellery with custom bridal and engagement pieces; flagship in Jayanagar."],
+    ["Regal Jewellers", "https://www.regaljewellers.net/", "Long-established Bangalore jeweller with a traditional bridal gold range."],
+  ] },
+  { title: "Wedding Cards and Invites", list: [
+    ["Euphoria Calls", IG("euphoriacalls"), "Bespoke wedding cards and matching paper goods."],
+    ["Blessed Days", IG("blesseddaysinvites"), "South Bangalore studio for printed and digital invites, packaging and hampers."],
+    ["Art by Rachana", IG("art.by.rachana"), "Illustrated invites, couple portraits and save-the-dates."],
+    ["King of Cards", "https://kingofcards.in/", "Bangalore maker of traditional printed wedding cards, ordered online."],
+    ["Invitations Redefined", IG("invitationsredefined"), "Digital invites such as e-invites, video invitations and save-the-dates."],
+  ] },
+  { title: "DJs and Music", list: [
+    ["DJ Hemanth", IG("djhemanthofficial"), "Bollywood and Bhangra sets for sangeets and receptions, with live dhol on request."],
+    ["Shine HVK", IG("shine_hvk"), "DJ since 2006 mixing Bollywood, house and commercial music for weddings."],
+    ["DJ Jasmeet", IG("djjasmeet"), "Veteran Bollywood dance-music DJ and radio host, especially for large parties."],
+    ["DJ TT", IG("djttindia"), "Long-time Bangalore DJ with hundreds of weddings and corporate events behind him."],
+  ] },
+];
+
 const EXTRA_SERVICES = ["Self-Grooming Guidance", "Makeup Basics", "Face-Structure & Skin-Type Profiling", "Product Guidance", "Extra Touch-Up"].map((t) => [t, "On request, extra charge."]);
 
 export const communityFaq = [
@@ -689,6 +764,7 @@ export const pageBodies = {
       { h: "Care Before & After Your Makeup", p: ["Before: keep your outfit, jewels, accessories and a room to get ready in organised. Follow your usual skincare routine. Avoid last-minute experiments. Keep your hair clean and ready for the agreed style. Your timings should show when you must be ready, when photos start and whether you need to travel.", "After: try not to touch your face, and let the products settle. Follow Rekha's tips to keep the look fresh during the event. After the event, remove your makeup fully and use a gentle skincare routine. Never sleep in makeup."] },
       { h: "Planning Your Wedding-Day Timeline", p: ["Bridal makeup, hair and draping usually need a long, calm slot before the first ritual. So work back from the muhurtham or photo time and add buffer for travel. Rekha shares the exact start time once she knows your schedule.", "If mothers or sisters also want makeup, book them as [non-bridal makeup](/non-bridal-makeup) and Rekha plans the order so the bride is ready first. Outfit changes between functions and long waits are planned and priced in advance."] },
       { h: "Extra Services Available on Request", items: EXTRA_SERVICES },
+      { h: "Bangalore Wedding Vendor Guide", id: "wedding-vendor-guide", p: ["Planning a Bangalore wedding means booking far more than makeup. So here is a short list of well-reviewed local venues, photo teams, décor teams, mehendi artists, caterers, planners, bridal wear, jewellers, card makers and DJs, with a link to each one's own site or official page.", "Rekha has no tie-up with these businesses and earns nothing from them. Prices and dates change, so check details with each vendor directly."], vendors: VENDOR_GUIDE },
       { h: "Book Your Bridal Makeup Artist in Bangalore", p: ["Looking for a bridal makeup artist in Bangalore? Share your wedding date, venue and vision. Then Rekha will help plan a bridal look that feels lovely and unmistakably yours."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
