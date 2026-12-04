@@ -109,12 +109,12 @@ export const portfolio = [
 export const portfolioFilters = ["All Frames", "Bridal", "Editorial", "Fashion", "Reels"];
 
 export const reels = [
-  { title: "Airbrush base, start to finish", time: "0:34", image: "https://images.unsplash.com/photo-1594647210801-5124307f3d51?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/CvKfxEaPCIj/" },
-  { title: "Bridal trial walkthrough", time: "0:51", image: "https://images.unsplash.com/photo-1610173827043-9db50e0d8ef9?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/CvchPNhP05O/" },
-  { title: "Editorial smoky eye", time: "0:22", image: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/CuhS8YrvNMK/" },
-  { title: "Draping tips for sarees", time: "1:04", image: "https://images.unsplash.com/photo-1587271315307-eaebc181c749?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/CZq3UYZjyLZ/" },
-  { title: "Runway quick-change", time: "0:40", image: "https://images.unsplash.com/photo-1747847471528-7b95ea7a4c39?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/Cj476jXDFIE/" },
-  { title: "Bridal transformation", time: "0:58", image: "https://images.unsplash.com/photo-1684868268327-7e5590bcfbd6?auto=format&fit=crop&w=1000&q=70", url: "https://www.instagram.com/reel/Cvhq45Av5tT/" },
+  { title: "Reception-ready bride", time: "", image: "/api/files/rekha-makeup/reels/71b24c9f-d58f-4441-a0ed-fa0cd7bd4d0d.webp", url: "https://www.instagram.com/reel/CvKfxEaPCIj/" },
+  { title: "Long-wear look for a late-night muhurtham", time: "", image: "/api/files/rekha-makeup/reels/5b880c7b-400f-4d04-8a13-0f0075c1a879.webp", url: "https://www.instagram.com/reel/CvchPNhP05O/" },
+  { title: "Reception glow", time: "", image: "/api/files/rekha-makeup/reels/f6699000-359f-486d-a4be-7ffb58d9f001.webp", url: "https://www.instagram.com/reel/CuhS8YrvNMK/" },
+  { title: "Radiant bride for her Varapooje", time: "", image: "/api/files/rekha-makeup/reels/203c74cb-1370-4b4c-8d7b-fea33e75bb72.webp", url: "https://www.instagram.com/reel/CZq3UYZjyLZ/" },
+  { title: "The happy bridal smile", time: "", image: "/api/files/rekha-makeup/reels/6f488192-6766-44f0-8e71-da8b89ca1df0.webp", url: "https://www.instagram.com/reel/Cj476jXDFIE/" },
+  { title: "Mehndi-day bride", time: "", image: "/api/files/rekha-makeup/reels/1604e430-6dc9-4b4c-9e6f-d43ca40d2fec.webp", url: "https://www.instagram.com/reel/Cvhq45Av5tT/" },
 ];
 
 export const process = [
