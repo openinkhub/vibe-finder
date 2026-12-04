@@ -7,6 +7,7 @@ import { brand } from "../mock/mock";
 import { Reveal } from "./fx/Reveal";
 import { AuthorBio } from "./PageShell";
 import { scrollToId } from "./Navbar";
+import { vendorGroupsFor, VENDOR_PAGES } from "../content/vendorGuide";
 
 const H = ({ children }) => <h3 className="font-display text-2xl sm:text-3xl text-[#4A2530]">{children}</h3>;
 // Inline formatting in body text: **bold** and [link text](/path).
@@ -73,11 +74,13 @@ export const Block = ({ s, i }) => (
           ))}
         </div>
       )}
-      {s.vendors && (
+      {s.vendorsFor && (VENDOR_PAGES[s.vendorsFor]?.intro || []).map((t, k) => <P key={`vi${k}`}>{t}</P>)}
+      {s.vendorsFor && <P>Rekha has no tie-up with these businesses and earns nothing from them. Prices and dates change, so check details with each vendor directly.</P>}
+      {s.vendorsFor && (
         <div className="space-y-6" data-testid="body-vendors">
-          {s.vendors.map((g) => (
+          {vendorGroupsFor(s.vendorsFor).map((g) => (
             <div key={g.title} className="bg-white rounded-3xl border border-[#F1DCE3] p-5 sm:p-6">
-              <h3 className="font-display text-xl text-[#4A2530]">{g.title} in Bangalore</h3>
+              <h3 className="font-display text-xl text-[#4A2530]">{g.title}</h3>
               <ul className="mt-3 divide-y divide-[#FBE9F0]">
                 {g.list.map(([name, url, desc]) => (
                   <li key={name} className="py-3">

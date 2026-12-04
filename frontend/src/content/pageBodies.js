@@ -1,78 +1,3 @@
-// Bangalore wedding vendor guide (bridal makeup page). Each entry: [name, own website or official
-// Instagram, short description in our own words]. Rekha is not affiliated with any of them.
-const IG = (h) => `https://www.instagram.com/${h}/`;
-const VENDOR_GUIDE = [
-  { title: "Wedding Venues", list: [
-    ["The Tamarind Tree", "https://www.thetamarindtree.in/", "Old-world venue off Kanakapura Road with stone buildings and garden spaces; a top pick for South Indian weddings."],
-    ["Jayamahal Palace Hotel", "https://www.jayamahalpalace.com/", "Old palace hotel near Cantonment with wide lawns, so it suits big evening parties near the city centre."],
-    ["Aura by Area 83", "https://www.area83.in/", "Lawn, glasshouse and lakeside spaces on Bannerghatta Road for outdoor day and evening functions."],
-    ["The Leela Bhartiya City", "https://www.theleela.com/the-leela-bhartiya-city-bengaluru/weddings", "Five-star hotel in North Bengaluru with ballrooms and lawns; it also has rooms for out-of-town guests."],
-    ["The King's Meadows", "https://www.thekingsmeadows.com/", "Vidyaranyapura venue with open lawns, a big indoor hall and banquet halls under one roof."],
-  ] },
-  { title: "Wedding Photos and Films", list: [
-    ["Artsylens", "https://www.artsylens.co.in/", "Candid wedding photos and films; they also cover every function, from haldi to the last dance."],
-    ["The Richie Films", "https://www.richiefilms.com/", "Wedding photos, but with a strong focus on short highlight films."],
-    ["Israni Photography", "https://www.israniphotography.com/", "Candid and traditional wedding coverage; also offers pre-wedding shoots."],
-    ["Pixel Stream Studios", "https://www.pixelstream.in/", "Photo and film team for weddings; also does couple shoots."],
-    ["Artistic Pictures", "https://www.artisticpicturesproduction.com/", "Wedding photos and films, so the result feels real and unposed."],
-  ] },
-  { title: "Wedding Décor", list: [
-    ["Melting Flowers", "https://www.meltingflowers.com/", "Wilson Garden floral studio known for fresh-flower mandaps and stage décor."],
-    ["Unique Events", "https://www.theuniqueevents.com/", "Simple, neat wedding setups, so each one fits the couple's taste."],
-    ["Just Rajanish Fusion Flowers", IG("justrajanishfusionflowers"), "Flower design team for mandap and stage décor; also dresses the venue."],
-    ["Decor by Aditya", IG("decorbyaditya"), "Décor for weddings and also home functions, from mandaps to entrance styling."],
-    ["Kraftstar Management", "https://www.kraftstarmanagement.com/", "Event décor and stage setups for functions such as sangeets and evening parties."],
-  ] },
-  { title: "Mehendi Artists", list: [
-    ["Shah Mehandi Arts", IG("shahmehandiart_official"), "Bridal and guest mehendi team that visits homes and venues across Bangalore."],
-    ["Pushpa Mehndi Arts", "https://www.pushpamehndiarts.com/", "Bridal mehndi, such as fine full-hand and feet designs."],
-    ["Laxman Mehendi Artist", IG("laxman_bridalmehndiartist"), "Indiranagar-based artist for bridal mehendi; also does mothers and sisters."],
-    ["Arun Mehandi Art", IG("arun_mehandi_art_123"), "Bridal and party mehendi in both classic and modern patterns."],
-    ["Suraj Mehandi Artist", IG("suraj.mehandi_artist"), "South Bangalore mehendi artist for brides and the women in their homes."],
-  ] },
-  { title: "Caterers", list: [
-    ["Sri Hariharasuta Caterers", IG("sri_hariharasutacaterers"), "Classic South Indian wedding meals, such as banana-leaf service."],
-    ["The BBQ Catering Company", "https://www.thebbqcatering.com/", "Live grill counters for sangeets and evening parties."],
-    ["Barbeque Nation", "https://www.barbequenation.com/", "The grill chain also caters weddings with live-grill menus."],
-    ["The Creative Kitchen", "https://www.thecreativekitchen.co.in/", "Jayanagar kitchen that cooks many cuisines for weddings and parties."],
-    ["Ashirwad Caterers", IG("ashirwadcaterersofficial"), "Sahakar Nagar team for wedding meals."],
-  ] },
-  { title: "Wedding Planners", list: [
-    ["Bowtie Hospitality", "https://www.bowtiehospitality.in/", "Full wedding planning, from venue and vendors to guest care."],
-    ["Oh Yes Events", "https://www.ohyesevents.com/", "Wedding planning and décor for city weddings, and also for weddings out of town."],
-    ["Poonam Mayank Sharma", "https://www.poonammayanksharma.co.in/", "Wedding planner and flower designer behind Flowers by Design."],
-    ["Shobha Creations", "https://www.shobhacreations.in/", "Planning and décor for classic weddings and home functions."],
-    ["Bling It On", "https://www.blingiton.in/", "Wedding planning and design with a focus on themed weddings."],
-  ] },
-  { title: "Bridal Wear", list: [
-    ["Mysore Saree Udyog", "https://www.mysoresareeudyog.com/", "Long-running silk saree house, a go-to for Kanjeevaram and Mysore silk bridal sarees."],
-    ["Roopali Bhakthavatsala", IG("roopalibofficial"), "Bangalore label for bridal and party wear."],
-    ["Ela by Jisha", IG("ela_by_jisha"), "Made-to-measure bridal wear such as sarees, lehengas, anarkalis and gowns."],
-    ["Seema Singh Design Studio", "https://www.seemasinghdesignstudio.com/", "Design studio for bridal lehengas and party outfits."],
-    ["Elan Design Studio", "https://www.elandesignstudio.in/", "Commercial Street boutique for couture bridal gowns and dresses."],
-  ] },
-  { title: "Bridal Jewellery", list: [
-    ["Ravi's Wedding Collection", IG("raviswedding"), "Store for bridal jewellery sets; it also stocks wedding add-ons."],
-    ["Pihtara Jewels", "https://www.pihtarajewels.com/", "Bangalore label for bridal and festive jewellery."],
-    ["Tarinika", "https://www.tarinika.in/", "Online brand for antique-finish and temple-style jewellery."],
-    ["Reia Diamonds", "https://reia.diamonds/", "Lab-grown diamond jewellery with custom bridal and engagement pieces; flagship in Jayanagar."],
-    ["Regal Jewellers", "https://www.regaljewellers.net/", "Long-running Bangalore jeweller with a classic bridal gold range."],
-  ] },
-  { title: "Wedding Cards and Invites", list: [
-    ["Euphoria Calls", IG("euphoriacalls"), "Bespoke wedding cards and matching paper goods."],
-    ["Blessed Days", IG("blesseddaysinvites"), "South Bangalore studio for printed and phone invites; also does gift boxes and hampers."],
-    ["Art by Rachana", IG("art.by.rachana"), "Illustrated invites, couple portraits and save-the-dates."],
-    ["King of Cards", "https://kingofcards.in/", "Bangalore maker of classic printed wedding cards, so you can order online."],
-    ["Invitations Redefined", IG("invitationsredefined"), "Phone-friendly invites such as e-invites, video invites and save-the-dates."],
-  ] },
-  { title: "DJs and Music", list: [
-    ["DJ Hemanth", IG("djhemanthofficial"), "Bollywood and Bhangra sets for sangeets and evening parties; also brings live dhol on request."],
-    ["Shine HVK", IG("shine_hvk"), "DJ since 2006 mixing Bollywood, house and chart music for weddings."],
-    ["DJ Jasmeet", IG("djjasmeet"), "Long-time dance-music DJ and radio host; also a good fit for large parties."],
-    ["DJ TT", IG("djttindia"), "Long-time Bangalore DJ with hundreds of weddings and corporate events behind him."],
-  ] },
-];
-
 const EXTRA_SERVICES = ["Self-Grooming Guidance", "Makeup Basics", "Face-Structure & Skin-Type Profiling", "Product Guidance", "Extra Touch-Up"].map((t) => [t, "On request, extra charge."]);
 
 export const communityFaq = [
@@ -404,7 +329,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every HSR Layout Function", p: ["An HSR Layout bride often balances work, fittings and family plans in the weeks before the wedding. Rekha keeps it simple with one plan for every function: the haldi or mehendi, the engagement, the wedding and the reception. Groom, family and shoot makeup can be booked in the same plan."] },
       { h: "Makeup for HSR Layout Venues and Photos", p: ["Functions in HSR Layout move between homes, banquet halls and hotels. So Rekha tunes the base and eyes for each venue's lighting and for your photographer's style, keeping the look consistent across your photos."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near HSR Layout and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near HSR Layout", id: "wedding-vendor-guide", vendorsFor: "/bridal-makeup-hsr-layout" },
       { h: "Ready to Plan Your HSR Layout Wedding Makeup?", p: ["Tell Rekha about your HSR Layout venues, timings and style. She will build a plan that fits your busy schedule and still feels like you."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -436,7 +361,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every JP Nagar Function", p: ["JP Nagar events range from small engagement functions to large halls and hotel receptions. So Rekha plans a look for each one, from a fresh engagement look to a detailed wedding look and an evening reception look. Mothers, sisters and guests can book makeup in the same plan."] },
       { h: "Makeup for JP Nagar Venues and Photos", p: ["A JP Nagar hall and a hotel ballroom light the face very differently. Rekha checks the venue and photo plan, then sets the makeup so it looks right in both places."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near JP Nagar and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near JP Nagar", id: "wedding-vendor-guide", vendorsFor: "/party-makeup-jp-nagar" },
       { h: "Ready to Plan Your JP Nagar Wedding Makeup?", p: ["Tell Rekha where you will get ready in JP Nagar, how many people need makeup and your ready time. She will turn it into a simple plan for the day."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -469,7 +394,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every Jayanagar Function", p: ["Jayanagar weddings often bring several generations together. So Rekha plans a set of looks that respects family custom and the bride's taste. The engagement can be lighter, and the wedding function gets the most detail. Then the reception can be more modern. Family and groom makeup fit into the same schedule."] },
       { h: "Makeup for Jayanagar Venues and Photos", p: ["Many Jayanagar wedding mornings start with rituals at home before the hall. Rekha plans the makeup for both the home light and the hall light, so you look fresh in person and in your photos."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near Jayanagar and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near Jayanagar", id: "wedding-vendor-guide", vendorsFor: "/bridal-makeup-artist-jayanagar" },
       { h: "Ready to Plan Your Jayanagar Wedding Makeup?", p: ["Share your Jayanagar function times, outfits and what you and your family hope for. Rekha will turn it into a calm, clear plan for the day."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -502,7 +427,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every Banashankari Function", p: ["In Banashankari, the bride often gets ready at home while relatives and photographers share the same morning. So Rekha plans the order of makeup, hair, dressing and photos for each function. The engagement, wedding and reception looks are planned together, along with family makeup."] },
       { h: "Makeup for Banashankari Venues and Photos", p: ["A home morning in Banashankari has soft window light, while the wedding hall is brighter. Rekha matches the makeup to both, so the look stays natural in person and clear in photos."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near Banashankari and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near Banashankari", id: "wedding-vendor-guide", vendorsFor: "/pre-wedding-makeup-artist-banashankari" },
       { h: "Ready to Plan Your Banashankari Wedding Makeup?", p: ["Share your Banashankari timings, the space you will use and your outfits. Rekha will plan a calm morning and a look that suits you."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -536,7 +461,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every Indiranagar Function", p: ["Indiranagar weddings often mix a classic function with a fashion-forward engagement and a glam reception. So Rekha plans these looks as one wardrobe of makeup, so each event feels different but connected. Also, cocktail, family, groom and shoot makeup can join the same plan."] },
       { h: "Makeup for Indiranagar Venues and Photos", p: ["Lifestyle venues and rooftop events in Indiranagar have strong mood lighting. Therefore, Rekha adjusts contour, eyes and lips so they read well in that light and in your photographer's edits."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near Indiranagar and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near Indiranagar", id: "wedding-vendor-guide", vendorsFor: "/wedding-makeup-artist-indiranagar" },
       { h: "Ready to Plan Your Indiranagar Wedding Makeup?", p: ["Bring your Indiranagar mood board, outfits and ideas. Then Rekha will shape them into a modern plan that still looks and feels like you."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -570,7 +495,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every Koramangala Function", p: ["Koramangala couples often host an engagement party, a cocktail night and a reception as well as the main function. Rekha plans these looks as one set. For example, a fresh engagement look can lead to a classic wedding look and then a fashion-led reception look. Family, groom and shoot makeup can join the same plan."] },
       { h: "Makeup for Koramangala Venues and Photos", p: ["Restaurant terraces, hotel ballrooms and home functions in Koramangala each have very different light. So Rekha adjusts the finish for each venue, keeping the skin natural in person and clear in photos."] },
-      { h: "Other Wedding Vendors in Bangalore", p: ["Still booking your venue, photographer, décor, mehendi artist, caterer or DJ? The [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists 49 well-reviewed local vendors near Koramangala and across the city, with links to each one's own site."] },
+      { h: "Wedding Vendors near Koramangala", id: "wedding-vendor-guide", vendorsFor: "/bridal-makeup-artist-koramangala" },
       { h: "Ready to Plan Your Koramangala Wedding Makeup?", p: ["Tell Rekha about your Koramangala events, your style and your outfits. She will turn them into one plan that feels modern and personal."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -604,7 +529,7 @@ export const pageBodies = {
       ] },
       { h: "One Beauty Plan for Every Bangalore Function", p: ["There is no single Bangalore bridal look, so Rekha plans yours around your custom and your events. First, the engagement, haldi or mehendi, wedding and reception each get their own look, planned as one set. Also, groom, family and shoot makeup can be added as needed."] },
       { h: "Makeup for Bangalore Venues and Photos", p: ["From temple mornings to hotel receptions, Bangalore venues vary a lot. So Rekha adapts the base, eyes and lips to each venue's light and to your photographer, so every function looks right."] },
-      { h: "Bangalore Wedding Vendor Guide", id: "wedding-vendor-guide", p: ["Planning a Bangalore wedding means booking far more than makeup. So here is a short list of well-reviewed local venues, photo teams, décor teams, mehendi artists, caterers, planners, bridal wear, jewellers, card makers and DJs, with a link to each one's own site or official page.", "Rekha has no tie-up with these businesses and earns nothing from them. Prices and dates change, so check details with each vendor directly."], vendors: VENDOR_GUIDE },
+      { h: "Bangalore Wedding Vendor Guide", id: "wedding-vendor-guide", vendorsFor: "/premium-south-indian-bridal-makeup-karnataka" },
       { h: "Ready to Plan Your Bangalore Wedding Makeup?", p: ["Share your Bangalore functions, outfits and family custom. Then Rekha will build a South Indian bridal plan that suits you and the occasion."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
@@ -771,7 +696,7 @@ export const pageBodies = {
       { h: "Care Before & After Your Makeup", p: ["Before: keep your outfit, jewels, accessories and a room to get ready in organised. Follow your usual skincare routine. Avoid last-minute experiments. Keep your hair clean and ready for the agreed style. Your timings should show when you must be ready, when photos start and whether you need to travel.", "After: try not to touch your face, and let the products settle. Follow Rekha's tips to keep the look fresh during the event. After the event, remove your makeup fully and use a gentle skincare routine. Never sleep in makeup."] },
       { h: "Planning Your Wedding-Day Timeline", p: ["Bridal makeup, hair and draping usually need a long, calm slot before the first ritual. So work back from the muhurtham or photo time and add buffer for travel. Rekha shares the exact start time once she knows your schedule.", "If mothers or sisters also want makeup, book them as [non-bridal makeup](/non-bridal-makeup) and Rekha plans the order so the bride is ready first. Outfit changes between functions and long waits are planned and priced in advance."] },
       { h: "Extra Services Available on Request", items: EXTRA_SERVICES },
-      { h: "Booking the Rest of Your Wedding Team", p: ["Venues, photographers, décor, mehendi, catering, bridal wear, jewellery, cards and DJs are all part of the plan. So see the [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) for 49 well-reviewed local vendors, each with a link to their own site."] },
+      { h: "Your Bangalore Wedding Team: Vendor Guide", id: "wedding-vendor-guide", vendorsFor: "/bridal-makeup-artist-bangalore" },
       { h: "Book Your Bridal Makeup Artist in Bangalore", p: ["Looking for a bridal makeup artist in Bangalore? Share your wedding date, venue and vision. Then Rekha will help plan a bridal look that feels lovely and unmistakably yours."], ctas: [{ label: "Enquire About Bridal Makeup", to: "/contact?service=Bridal" }, { label: "Talk to Rekha", href: "whatsapp", secondary: true }] },
     ],
     faq: [
