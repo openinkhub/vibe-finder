@@ -96,7 +96,13 @@ export const Block = ({ s, i }) => (
   </Reveal>
 );
 
-export const RichBody = ({ body }) => (
+export const RichBody = ({ body }) => {
+  // Page text loads after the page itself, so jump to a #section link once it is in place.
+  React.useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && body.sections.some((s) => s.id === id)) { const t = setTimeout(() => { const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: "instant" }); }, 700); return () => clearTimeout(t); }
+  }, [body]);
+  return (
   <section className="max-w-[1320px] mx-auto px-5 sm:px-6 md:px-10 pb-14 md:pb-20" data-testid="rich-body">
     {body.intro && <Reveal><div className="mb-10 font-mono text-[11px] tracking-[0.2em] uppercase text-[#6E6266] space-y-1">{body.intro.map((t) => <div key={t}>{t}</div>)}</div></Reveal>}
     <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-14 items-start">
@@ -115,3 +121,4 @@ export const RichBody = ({ body }) => (
     </div>
   </section>
 );
+};
