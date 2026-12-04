@@ -214,8 +214,11 @@ router.post("/content/reels", requireAdmin, upload.single("file"), ah(async (req
   res.status(201).json(doc);
 }));
 
-router.patch("/content/reels/:id", requireAdmin, ah(async (req, res) => {
-  const doc = await c("reels").findOneAndUpdate({ id: req.params.id, ...LIVE }, { $set: pick(req.body || {}, { title: 120, time: 10, url: 300 }) }, { returnDocument: "after" });
+router.patch("/content/reels/:id", requireAdmin, upload.single("file"), ah(async (req, res) => {
+  const set = pick(req.body || {}, { title: 120, time: 10, url: 300 });
+  // Optional new cover image (e.g. a frame from the reel itself).
+  if (req.file) set.image = await storeProcessedImage(req.file, "reels", 900, 120 * 1024);
+  const doc = await c("reels").findOneAndUpdate({ id: req.params.id, ...LIVE }, { $set: set }, { returnDocument: "after" });
   if (!doc) throw new HttpError(404, "Not found");
   res.json(clean(doc));
 }));

@@ -11,7 +11,6 @@ import Process from "./Process";
 import Academy from "./Academy";
 import Loyalty from "./Loyalty";
 import Testimonials from "./Testimonials";
-import Instagram from "./Instagram";
 import FAQ from "./FAQ";
 import Contact from "./Contact";
 import Footer from "./Footer";
@@ -19,7 +18,7 @@ import { PageExtras } from "./PageExtras";
 
 const HomeExtras = () => <div className="bg-[#F4F1EA] pt-14 md:pt-20"><PageExtras path="/" /></div>;
 
-const SECTIONS = [Marquee, About, WhoWeServe, Services, Pricing, Areas, Portfolio, Reels, Process, Academy, Loyalty, Testimonials, Instagram, HomeExtras, FAQ, Contact, Footer];
+const SECTIONS = [Marquee, About, WhoWeServe, Services, Pricing, Areas, Portfolio, Reels, Process, Academy, Loyalty, Testimonials, HomeExtras, FAQ, Contact, Footer];
 const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 16));
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
 
