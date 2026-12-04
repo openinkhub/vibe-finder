@@ -54,7 +54,7 @@ export const guideBodies = {
       { h: "Signs of a Truly Experienced Bridal Artist", p: [
         "Experienced artists plan around your day. They ask about the muhurtham time, the number of looks, the lighting at the venue and your photographer. Also, they prep the skin well, choose long-wear products and know how makeup behaves in the city's weather.",
         "They will also tell you honestly when a sample look will not suit you, and suggest what will. Rekha builds her [bridal makeup service](/bridal-makeup-artist-bangalore) around this kind of planning.",
-        "Once your makeup artist is booked, the [Bangalore wedding vendor guide](/bridal-makeup-artist-bangalore#wedding-vendor-guide) lists trusted local venues, photographers, decorators and other wedding vendors.",
+        "Once your makeup artist is booked, the [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) lists trusted local venues, photographers, decorators and other wedding vendors.",
       ] },
       { h: "Red Flags to Avoid", bullets: [
         "No clear list of inclusions or extra charges.",
@@ -109,7 +109,7 @@ export const guideBodies = {
       { h: "Planning Your Wedding Makeup", p: [
         "Bridal makeup in Bangalore has its own rhythm: early muhurthams, long functions, evening receptions and guests travelling across the city. So planning well means thinking about timing, weather and photos as much as the look itself.",
         "This step-by-step guide walks you through the choices, from the first request to the wedding morning. For Rekha's own service, start at [her bridal makeup page](/).",
-        "Booking the rest of your wedding team too? See the [Bangalore wedding vendor guide](/bridal-makeup-artist-bangalore#wedding-vendor-guide) for venues, photographers, decorators, mehendi artists, caterers and more.",
+        "Booking the rest of your wedding team too? See the [Bangalore wedding vendor guide](/premium-south-indian-bridal-makeup-karnataka#wedding-vendor-guide) for venues, photographers, decorators, mehendi artists, caterers and more.",
       ] },
       { h: "A Bridal Makeup Timeline", bullets: [
         "**4–6 months before:** shortlist artists and confirm your date.",
