@@ -150,7 +150,10 @@ const sendHtml = (res, html, status = 200) => res.status(status).set("Cache-Cont
 const sendPage = (req, res, html, p) => {
   if (agent.wantsMarkdown(req)) return sendMarkdown(res, html, p);
   res.set({ Vary: "Accept", Link: agent.linkHeader(p) });
-  return sendHtml(res, html);
+  // Public pages are the same for every visitor: the CDN may keep a copy for 5 minutes (and serve it
+  // for one more while it refreshes), so phones get the page from a nearby server. Browsers still
+  // check back every time. Admin edits therefore show within about 5 minutes.
+  return res.status(200).set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=60").type("html").send(html);
 };
 
 app.get("/blog/:slug", ah(async (req, res, next) => {
