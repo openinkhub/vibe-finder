@@ -137,6 +137,15 @@ async function pageHtml(urlPath) {
       if (set) heroImg.attr("srcset", set); else heroImg.removeAttr("srcset");
     }
     if (heroImg.length && hero && hero.focus) heroImg.css("object-position", hero.focus);
+    // Structured data (BlogPosting image) built at compile time names the page's own photo; point it
+    // at the photo saved in the admin so search engines see the same picture as visitors.
+    if (hero && hero.image && page.image && hero.image !== page.image) {
+      const abs = absUrl(hero.image);
+      $('script[type="application/ld+json"]').each((_, el) => {
+        const s = $(el).html() || "";
+        if (s.includes(page.image)) $(el).text(s.split(page.image).join(abs));
+      });
+    }
   }
   lateMain($);
   // Semi-bold words in the opening paragraph (Jost 600) swap in late on slow phones and move the
