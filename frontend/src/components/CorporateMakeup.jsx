@@ -1,5 +1,6 @@
 import React from "react";
 import { srcSetFor } from "../lib/img";
+import { usePageImage } from "../hooks/usePageImages";
 import { Link } from "react-router-dom";
 import { Monitor, Camera, Briefcase, Users, Check, ArrowUpRight, CalendarCheck, Clock, Sparkles, MapPin } from "lucide-react";
 import { Reveal } from "./fx/Reveal";
@@ -30,7 +31,10 @@ const STEPS = [
 
 const CORP_IMG = "https://images.unsplash.com/photo-1585240975858-7264fd020798?crop=entropy&cs=srgb&fm=jpg&q=85&w=900";
 
-const CorporateMakeup = () => (
+const CorporateMakeup = () => {
+  // Rekha's own photo for this page (set in Admin → page images); stock photo only as a fallback.
+  const photo = usePageImage({ path: "/corporate-professional-makeup-services" }) || CORP_IMG;
+  return (
   <>
     {/* Stats strip */}
     <section className="bg-[#4A2530] py-8 md:py-10" data-testid="corp-stats-strip">
@@ -113,7 +117,7 @@ const CorporateMakeup = () => (
           </Reveal>
           <Reveal delay={0.1}>
             <div className="relative rounded-[32px] overflow-hidden aspect-[4/5]">
-              <img width="800" height="1000" decoding="async" src={CORP_IMG} srcSet={srcSetFor(CORP_IMG)} sizes="(min-width: 768px) 45vw, 100vw" alt="Professional corporate makeup Bangalore" className="w-full h-full object-cover" loading="lazy" />
+              <img width="800" height="1000" decoding="async" src={photo} srcSet={srcSetFor(photo)} sizes="(min-width: 768px) 45vw, 100vw" alt="Professional corporate makeup Bangalore" className="w-full h-full object-cover" loading="lazy" />
               <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md rounded-2xl px-5 py-4 flex items-center gap-4 shadow-xl">
                 <Sparkles size={22} className="text-[#C8215A] shrink-0" />
                 <div>
@@ -195,6 +199,7 @@ const CorporateMakeup = () => (
       </div>
     </section>
   </>
-);
+  );
+};
 
 export default CorporateMakeup;

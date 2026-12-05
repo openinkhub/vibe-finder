@@ -82,8 +82,10 @@ router.post("/content/portfolio", requireAdmin, upload.single("file"), ah(async 
   res.status(201).json(doc);
 }));
 
-router.patch("/content/portfolio/:id", requireAdmin, ah(async (req, res) => {
+router.patch("/content/portfolio/:id", requireAdmin, upload.single("file"), ah(async (req, res) => {
   const patch = pick(req.body || {}, { cat: 40, caption: 120, alt_text: 150 });
+  // Optional new photo, replacing the old one.
+  if (req.file) patch.image = await storeProcessedImage(requireFile(req), "portfolio", 1800, 200 * 1024);
   const doc = await c("portfolio").findOneAndUpdate({ id: req.params.id, ...LIVE }, { $set: patch }, { returnDocument: "after" });
   if (!doc) throw new HttpError(404, "Not found");
   res.json(clean(doc));
