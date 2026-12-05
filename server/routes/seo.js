@@ -12,6 +12,7 @@ const { CHECKS, CAT_LABELS } = require("../lib/seo/checks");
 
 const KW = require("../lib/seo/keywords");
 const PSI = require("../lib/seo/psi");
+const GSC = require("../lib/seo/gsc");
 const indexNow = require("../lib/seo/indexnow");
 
 const router = express.Router();
@@ -56,6 +57,7 @@ router.get("/seo/keywords", requireAdmin, ah(async (req, res) => {
   if (add.length) s = await saveSettings({ keywords: cleanKeywords([...(s.keywords || []), ...add]), keywords_auto: [...(s.keywords_auto || []), ...add.map((k) => String(k.keyword).toLowerCase().trim())] });
   const byPath = Object.fromEntries(items.map((i) => [i.path, i]));
   const logs = await rankLog().find({}, { projection: { _id: 0 } }).sort({ date: 1, created_at: 1 }).toArray();
+  const gsc = (await GSC.summary()) || null;
   const out = (s.keywords || []).map((k) => {
     const hist = logs.filter((l) => l.keyword === k.keyword);
     const ranked = hist.filter((l) => l.pos);
@@ -70,10 +72,24 @@ router.get("/seo/keywords", requireAdmin, ah(async (req, res) => {
       change: last && prev && last.pos && prev.pos ? prev.pos - last.pos : null,
       bestPos: ranked.length ? Math.min(...ranked.map((l) => l.pos)) : null,
       history: hist,
+      // Last 28 days from Search Console (null until synced; {impressions: 0} means no Google impressions).
+      gsc: gsc ? (gsc.keywords[k.keyword] || { impressions: 0, clicks: 0, position: null }) : null,
     };
   });
-  res.json({ keywords: out, pages: items.filter((i) => !i.noindex).map((i) => i.path).sort() });
+  res.json({ gsc_range: gsc ? { from: gsc.from, to: gsc.to } : null, keywords: out, pages: items.filter((i) => !i.noindex).map((i) => i.path).sort() });
 }));
+
+// ── Google Search Console (service account key, pasted in the admin panel like the PageSpeed key) ──
+const trackedKeywords = async () => ((await getSettings()).keywords || []);
+router.get("/seo/gsc", requireAdmin, ah(async (_req, res) => res.json(await GSC.status())));
+// Save (or clear, with an empty value) the service account JSON key. The key is never sent back.
+router.put("/seo/gsc/key", requireAdmin, ah(async (req, res) => {
+  try { await GSC.setAccount(req.body && req.body.key); } catch (e) { throw new HttpError(422, e.message); }
+  res.json(await GSC.status());
+}));
+router.put("/seo/gsc/site", requireAdmin, ah(async (req, res) => { await GSC.setProperty(req.body && req.body.site); res.json(await GSC.status()); }));
+router.post("/seo/gsc/sync", requireAdmin, ah(async (_req, res) => res.json(await GSC.sync(await trackedKeywords()))));
+GSC.schedule(trackedKeywords);
 
 // Log a position for a term on a date (pos null = not in the top 100).
 router.post("/seo/keywords/rank", requireAdmin, ah(async (req, res) => {

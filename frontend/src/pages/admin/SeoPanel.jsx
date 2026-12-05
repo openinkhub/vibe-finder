@@ -528,6 +528,70 @@ const fmtNum = (n) => (n ? Number(n).toLocaleString("en-IN") : "–");
 const PosBadge = ({ pos }) => (pos ? <span className={`inline-flex items-center justify-center min-w-[34px] h-7 px-2 rounded-full text-xs font-semibold ${pos <= 3 ? "bg-[#E6F4EC] text-[#1c7a45]" : pos <= 10 ? "bg-[#FFF3D6] text-[#8a5a00]" : "bg-[#F4F1EA] text-[#5C4E52]"}`}>{pos}</span> : <span className="inline-flex items-center justify-center min-w-[34px] h-7 px-2 rounded-full text-xs bg-[#F4F1EA] text-[#8B7F82]" title="Not in the top 100">–</span>);
 const Change = ({ c }) => (c === null || c === undefined ? <span className="text-[#B9AEB1] text-xs">–</span> : c === 0 ? <span className="text-xs text-[#8B7F82]">0</span> : <span className={`text-xs font-semibold ${c > 0 ? "text-[#1c7a45]" : "text-[#C81F57]"}`}>{c > 0 ? "▲" : "▼"} {Math.abs(c)}</span>);
 
+// ── Google Search Console: real Google positions for the tracked keywords ──
+const GscCard = ({ onSynced }) => {
+  const [st, setSt] = useState(null);
+  const [key, setKey] = useState("");
+  const [edit, setEdit] = useState(false);
+  const [busy, setBusy] = useState("");
+  const load = useCallback(() => api.get("/seo/gsc").then(({ data }) => setSt(data)).catch(() => setSt(null)), []);
+  useEffect(() => { load(); }, [load]);
+  const saveKey = async () => {
+    setBusy("key");
+    try { const { data } = await api.put("/seo/gsc/key", { key }); setSt(data); setKey(""); setEdit(false); toast.success(key ? "Search Console key saved" : "Search Console key removed"); }
+    catch (e) { toast.error(errorText(e)); } finally { setBusy(""); }
+  };
+  const setSite = async (site) => { try { const { data } = await api.put("/seo/gsc/site", { site }); setSt(data); } catch (e) { toast.error(errorText(e)); } };
+  const sync = async () => {
+    setBusy("sync");
+    try { const { data } = await api.post("/seo/gsc/sync"); setSt(data); if (data.error) toast.error(data.error); else { toast.success(`Synced: ${data.matched} keywords found in Search Console`); onSynced && onSynced(); } }
+    catch (e) { toast.error(errorText(e)); } finally { setBusy(""); }
+  };
+  if (!st) return null;
+  return (
+    <div className={`${card} p-5`} data-testid="seo-gsc">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-2xl">
+          <h3 className="font-display text-xl text-[#4A2530]">Google Search Console</h3>
+          <p className="text-sm text-[#5C4E52] mt-1">Fills the Position, Change and Best columns with Google's real average position for each keyword (one entry per week, last 16 weeks), plus clicks and impressions. Syncs by itself once a day.</p>
+          {st.connected && <p className="text-xs text-[#6E6266] mt-2" data-testid="seo-gsc-status">Service account: <span className="font-mono">{st.email}</span>{st.last_sync ? ` · last sync ${new Date(st.last_sync).toLocaleString()} · ${st.matched} keywords found` : " · not synced yet"}</p>}
+        </div>
+        {st.connected && <button onClick={sync} disabled={!!busy || !st.site} className={`${btnPrimary} disabled:opacity-50`} data-testid="seo-gsc-sync">{busy === "sync" || st.running ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Sync now</button>}
+      </div>
+      {st.error && <p className="mt-3 text-sm text-[#C81F57]" data-testid="seo-gsc-error">{st.error}</p>}
+      {st.connected && st.sites.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#5C4E52]">
+          <span>Property:</span>
+          <select value={st.site || ""} onChange={(e) => setSite(e.target.value)} className="px-3 py-2 rounded-xl border border-[#F1DCE3] text-sm">{st.sites.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+        </div>
+      )}
+      {!st.from_env && (
+        <div className="mt-4 border-t border-[#F6E9EE] pt-4">
+          {(!st.connected || edit) ? (
+            <>
+              {!st.connected && (
+                <ol className="text-sm text-[#5C4E52] mb-3 list-decimal pl-5 space-y-1">
+                  <li>In <b>Google Cloud Console</b> (same project as the PageSpeed key is fine), enable <b>Google Search Console API</b>.</li>
+                  <li>Go to <b>IAM &amp; Admin → Service accounts</b>, create a service account, then <b>Keys → Add key → Create new key → JSON</b>. A .json file downloads.</li>
+                  <li>In <b>Search Console → Settings → Users and permissions → Add user</b>, add the service account's email (ends in <span className="font-mono">iam.gserviceaccount.com</span>) with <b>Restricted</b> permission.</li>
+                  <li>Open the .json file, copy everything in it and paste it below.</li>
+                </ol>
+              )}
+              <textarea value={key} onChange={(e) => setKey(e.target.value)} rows={4} placeholder='Paste the whole JSON key file here: { "type": "service_account", ... }' autoComplete="off" spellCheck={false} className="w-full px-3 py-2 rounded-xl border border-[#F1DCE3] text-xs font-mono" data-testid="seo-gsc-key" />
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button onClick={saveKey} disabled={!key || !!busy} className={`${btnPrimary} disabled:opacity-50`} data-testid="seo-gsc-key-save">{busy === "key" ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save key</button>
+                {edit && <button onClick={() => { setEdit(false); setKey(""); }} className={btnGhost}>Cancel</button>}
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-[#1c7a45]">Key saved. <button onClick={() => setEdit(true)} className="underline text-[#4A2530]">Change</button> · <button onClick={async () => { if (window.confirm("Remove the Search Console key?")) { const { data } = await api.put("/seo/gsc/key", { key: "" }); setSt(data); } }} className="underline text-[#4A2530]">Remove</button></p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Keywords = () => {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -561,6 +625,7 @@ const Keywords = () => {
         <p className="text-sm text-[#5C4E52] max-w-2xl">Track the search terms you want to rank for. Each term is checked against its target page (title, heading, description, text and more). Log the Google position from Search Console or your rank report to see progress over time.</p>
         <button onClick={() => load(true)} className={btnGhost} disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Re-check pages</button>
       </div>
+      <GscCard onSynced={() => load(false)} />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[["Tracked terms", list.length], ["Ranking", ranked.length], ["In the top 10", top10], ["Avg. on-page", avgOn === null ? "–" : `${avgOn}%`]].map(([l, v]) => (
           <div key={l} className={`${card} px-4 py-3`}><div className="font-mono text-[10px] uppercase tracking-wider text-[#8B7F82]">{l}</div><div className="font-display text-2xl text-[#4A2530] mt-1">{v}</div></div>
@@ -585,8 +650,8 @@ const Keywords = () => {
                     <td className="px-3 py-2.5 text-[#5C4E52]" title={!k.volume && k.vol_checked ? "Too few searches for keyword tools to measure" : undefined}>{!k.volume && k.vol_checked ? "<10" : fmtNum(k.volume)}</td>
                     <td className="px-3 py-2.5 text-xs text-[#5C4E52] max-w-[220px] truncate">{k.page ? pageLabel(k.page) : <span className="text-[#8a5a00]">None chosen</span>}</td>
                     <td className="px-3 py-2.5"><ScoreBadge score={k.onpage ? k.onpage.score : null} label="On-page targeting" /></td>
-                    <td className="px-3 py-2.5"><PosBadge pos={k.latest && k.latest.pos} />{k.latest && <div className="text-[10px] text-[#8B7F82] mt-0.5">{k.latest.date}</div>}</td>
-                    <td className="px-3 py-2.5"><Change c={k.change} /></td>
+                    <td className="px-3 py-2.5"><PosBadge pos={k.latest && k.latest.pos} />{k.latest && <div className="text-[10px] text-[#8B7F82] mt-0.5">{k.latest.date}{k.latest.source === "Search Console" ? " · GSC" : ""}</div>}{!(k.latest && k.latest.pos) && k.gsc && !k.gsc.impressions && <div className="text-[10px] text-[#8a5a00] mt-0.5">No Google impressions in 28 days</div>}</td>
+                    <td className="px-3 py-2.5">{k.change === null && k.history.filter((h) => h.pos).length < 2 ? <span className="text-[10px] text-[#8B7F82]">needs 2 ranked checks</span> : <Change c={k.change} />}</td>
                     <td className="px-3 py-2.5 text-xs text-[#5C4E52]">{k.bestPos || "–"}</td>
                     <td className="px-3 py-2.5 text-right"><button onClick={(e) => { e.stopPropagation(); if (window.confirm(`Stop tracking "${k.keyword}"?`)) persist(list.filter((_, j) => j !== n)); }} className="w-8 h-8 rounded-full border border-[#F1DCE3] text-[#8B7F82] hover:text-[#C81F57] inline-flex items-center justify-center" aria-label="Remove keyword"><Trash2 size={13} /></button></td>
                   </tr>
@@ -606,6 +671,7 @@ const Keywords = () => {
                           </div>
                         </div>
                         <div>
+                          {k.gsc && <div className="mb-4 text-sm text-[#4A2530]" data-testid="seo-kw-gsc"><div className="font-mono text-[10px] uppercase tracking-wider text-[#8B7F82] mb-1">Search Console · last 28 days</div>{k.gsc.impressions ? <span>{fmtNum(k.gsc.impressions)} impressions · {fmtNum(k.gsc.clicks)} clicks · avg. position {k.gsc.position}</span> : <span className="text-[#8a5a00]">No impressions for this exact term yet.</span>}</div>}
                           <div className="font-mono text-[10px] uppercase tracking-wider text-[#8B7F82] mb-2">Log a position</div>
                           <div className="flex flex-wrap gap-2 items-end">
                             <input type="date" value={log.date} onChange={(e) => setLog({ ...log, date: e.target.value })} className={fieldCls} aria-label="Date" />
