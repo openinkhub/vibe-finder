@@ -43,7 +43,7 @@ export const PageShell = ({ children, title, page, faq }) => {
 
 // The hero is on screen at once, so it is not faded in: an entrance animation starting from
 // opacity 0 delays the largest paint (LCP) until it finishes.
-export const PageHero = ({ eyebrow, title, subtitle, image, imageAlt, cta = "Book Your Free Consult", ctaTo = "/contact", onCta }) => (
+export const PageHero = ({ eyebrow, title, subtitle, image, imageAlt, imageFocus, cta = "Book Your Free Consult", ctaTo = "/contact", onCta }) => (
   <section className="max-w-[1320px] mx-auto px-5 sm:px-6 md:px-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-8 lg:gap-14 items-center pb-12 md:pb-20" data-testid="page-hero">
     <div>
       {eyebrow && <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]" data-testid="page-eyebrow">{eyebrow}</span>}
@@ -55,8 +55,8 @@ export const PageHero = ({ eyebrow, title, subtitle, image, imageAlt, cta = "Boo
     </div>
     {image && (
       <div>
-        <TiltCard max={6} className="rounded-[24px] overflow-hidden shadow-[0_30px_80px_-30px_rgba(230,46,107,0.45)]">
-          <img width="1000" height="920" fetchPriority="high" decoding="async" src={image} srcSet={srcSetFor(image)} sizes="(min-width: 768px) 50vw, 100vw" alt={imageAlt || title} className="w-full h-[300px] sm:h-[380px] md:h-[460px] object-cover" />
+        <TiltCard max={6} className="rk-photo-frame rounded-[24px] overflow-hidden shadow-[0_30px_80px_-30px_rgba(230,46,107,0.45)]">
+          <img width="1000" height="920" fetchPriority="high" decoding="async" src={image} srcSet={srcSetFor(image)} sizes="(min-width: 768px) 50vw, 100vw" alt={imageAlt || title} style={imageFocus ? { objectPosition: imageFocus } : undefined} className="rk-photo w-full h-[300px] sm:h-[380px] md:h-[460px] object-cover" />
         </TiltCard>
       </div>
     )}

@@ -19,7 +19,7 @@ import { communityFaq } from "../content/bodies/shared";
 import { usePageBody } from "../lib/pageBody";
 import { BrochureCta } from "../components/BrochureCta";
 import { BookingPanel } from "../components/BookingPanel";
-import { usePageImages, heroImage, heroImageAlt } from "../hooks/usePageImages";
+import { usePageImages, heroImage, heroImageAlt, heroFocus, heroStyle } from "../hooks/usePageImages";
 import legal from "../content/legal.json";
 import { extrasFor } from "../content/pageExtras";
 import { api, imgUrl } from "../lib/api";
@@ -70,7 +70,7 @@ const ChildCards = ({ items }) => {
         <Reveal key={c.path} delay={i * 0.06}>
           <Link to={c.path} data-testid={`child-card-${c.path.slice(1)}`}>
             <TiltCard className="bg-white rounded-3xl overflow-hidden border border-[#F1DCE3] h-full hover:border-[#E62E6B] transition-colors">
-              <img width="600" height="300" loading="lazy" decoding="async" src={heroImage(c, map)} srcSet={srcSetFor(heroImage(c, map))} sizes="(min-width: 1024px) 33vw, 100vw" alt={heroImageAlt(c, map)} className="w-full h-44 object-cover" />
+              <img width="600" height="300" loading="lazy" decoding="async" src={heroImage(c, map)} srcSet={srcSetFor(heroImage(c, map))} sizes="(min-width: 1024px) 33vw, 100vw" alt={heroImageAlt(c, map)} style={heroStyle(c, map)} className="rk-photo w-full h-44 object-cover" />
               <div className="p-6">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-[#C8215A]">{c.eyebrow}</div>
                 <h3 className="font-display text-xl text-[#4A2530] mt-2">{c.name}</h3>
@@ -129,7 +129,7 @@ const Hero = ({ page, image, cta, onCta }) => {
   const map = usePageImages();
   const resolved = heroImage(page, map);
   const alt = heroImageAlt(page, map);
-  return <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image === null ? null : image ?? resolved} imageAlt={alt} cta={cta ?? page.heroCta} ctaTo={`/contact?service=${encodeURIComponent(enquiryServiceFor(page))}`} onCta={onCta} />;
+  return <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image === null ? null : image ?? resolved} imageAlt={alt} imageFocus={image ? undefined : heroFocus(page, map)} cta={cta ?? page.heroCta} ctaTo={`/contact?service=${encodeURIComponent(enquiryServiceFor(page))}`} onCta={onCta} />;
 };
 
 export const SheetPage = () => {
@@ -196,7 +196,7 @@ const GuideCards = ({ items, testid = "guide-cards" }) => {
         <Reveal key={g.path} delay={i * 0.05}>
           <Link to={g.path} className="block h-full" data-testid={`guide-card-${g.path.slice(1)}`}>
             <TiltCard className="bg-white rounded-3xl overflow-hidden border border-[#F1DCE3] h-full hover:border-[#E62E6B] transition-colors">
-              <img src={heroImage(g, map)} srcSet={srcSetFor(heroImage(g, map))} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={heroImageAlt(g, map)} loading="lazy" decoding="async" width="600" height="300" className="w-full h-40 object-cover" />
+              <img src={heroImage(g, map)} srcSet={srcSetFor(heroImage(g, map))} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={heroImageAlt(g, map)} loading="lazy" decoding="async" width="600" height="300" style={heroStyle(g, map)} className="rk-photo w-full h-40 object-cover" />
               <div className="p-5"><div className="font-mono text-[10px] uppercase tracking-wider text-[#C8215A]">{g.eyebrow}</div><h3 className="font-display text-lg text-[#4A2530] mt-2 leading-snug">{g.h1}</h3></div>
             </TiltCard>
           </Link>
@@ -228,7 +228,7 @@ export const GuidePage = () => {
         <h1 className="font-display text-[#4A2530] text-3xl sm:text-5xl leading-[1.08] mt-3" data-testid="guide-h1">{page.h1}</h1>
         <p className="mt-5 text-base sm:text-lg text-[#5C4E52] leading-relaxed">{bold(page.heroSub)}</p>
         <div className="mt-5 text-xs text-[#6E6266] font-mono uppercase tracking-wider">By <Link to="/about-us" className="text-[#4A2530] hover:text-[#C8215A]">Rekha Krishnamurthy</Link> · {fmtDate(page.date)}{words ? ` · ${Math.max(3, Math.round(words / 200))} min read` : ""}</div>
-        <img src={heroImage(page, map)} srcSet={srcSetFor(heroImage(page, map))} sizes={srcSetFor(heroImage(page, map)) ? "(max-width: 800px) 100vw, 760px" : undefined} fetchPriority="high" decoding="async" alt={heroImageAlt(page, map)} width="1000" height="560" className="mt-8 w-full h-[240px] sm:h-[380px] object-cover rounded-[24px]" />
+        <img src={heroImage(page, map)} srcSet={srcSetFor(heroImage(page, map))} sizes={srcSetFor(heroImage(page, map)) ? "(max-width: 800px) 100vw, 760px" : undefined} fetchPriority="high" decoding="async" alt={heroImageAlt(page, map)} width="1000" height="560" style={heroStyle(page, map)} className="rk-photo mt-8 w-full h-[240px] sm:h-[380px] object-cover rounded-[24px]" />
         {body ? (
           <div className="mt-10 space-y-12" data-testid="guide-body">{body.sections.map((s2, i) => <Block key={s2.h} s={s2} i={i} />)}</div>
         ) : <div className="min-h-[60vh]" />}

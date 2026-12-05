@@ -84,6 +84,7 @@ router.post("/content/portfolio", requireAdmin, upload.single("file"), ah(async 
 
 router.patch("/content/portfolio/:id", requireAdmin, upload.single("file"), ah(async (req, res) => {
   const patch = pick(req.body || {}, { cat: 40, caption: 120, alt_text: 150 });
+  if (req.body && req.body.focus !== undefined) patch.focus = cleanFocus(req.body.focus);
   // Optional new photo, replacing the old one.
   if (req.file) patch.image = await storeProcessedImage(requireFile(req), "portfolio", 1800, 200 * 1024);
   const doc = await c("portfolio").findOneAndUpdate({ id: req.params.id, ...LIVE }, { $set: patch }, { returnDocument: "after" });
@@ -116,6 +117,13 @@ router.delete("/content/batches/:slug", requireAdmin, ah(async (req, res) => {
 }));
 
 // ── Page hero images ──
+// Where the face sits in a photo ("x% y%"), so wide frames crop around it instead of the middle.
+const cleanFocus = (v) => {
+  const m = String(v || "").trim().match(/^(\d{1,3})% (\d{1,3})%$/);
+  if (!v) return "";
+  if (!m || +m[1] > 100 || +m[2] > 100) throw new HttpError(422, 'focus must look like "50% 25%"');
+  return `${+m[1]}% ${+m[2]}%`;
+};
 const heroChanged = () => { try { require("../lib/render").invalidate(); } catch { /* cache clears itself in 5 minutes */ } };
 router.get("/content/page-images", ah(async (_q, res) => res.json(clean(await c("page_images").find({}).limit(200).toArray()))));
 
@@ -142,10 +150,16 @@ router.post("/content/page-images/:slug/instagram", requireAdmin, ah(async (req,
 
 router.patch("/content/page-images/:slug", requireAdmin, ah(async (req, res) => {
   const path = `/${req.params.slug}`;
-  const alt = String((req.body && req.body.alt_text) || "");
-  if (alt.length > 150) throw new HttpError(422, "alt_text must be at most 150 characters");
+  const b = req.body || {};
   const existing = (await c("page_images").findOne({ path })) || {};
-  const doc = { path, image: existing.image || "", alt_text: alt, updated_at: nowIso() };
+  const doc = { path, image: existing.image || "", updated_at: nowIso() };
+  // Only the fields sent are changed (alt text and/or the photo's focus point).
+  if (b.alt_text !== undefined) {
+    const alt = String(b.alt_text || "");
+    if (alt.length > 150) throw new HttpError(422, "alt_text must be at most 150 characters");
+    doc.alt_text = alt;
+  }
+  if (b.focus !== undefined) doc.focus = cleanFocus(b.focus);
   await c("page_images").updateOne({ path }, { $set: doc }, { upsert: true });
   heroChanged();
   res.json(clean(doc));

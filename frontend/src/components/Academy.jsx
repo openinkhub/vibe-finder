@@ -1,5 +1,6 @@
 import React from "react";
 import { srcSetFor } from "../lib/img";
+import { usePageImage, usePageFocus } from "../hooks/usePageImages";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { academyImage } from "../mock/mock";
@@ -8,6 +9,9 @@ import { Reveal } from "./fx/Reveal";
 import { TiltCard } from "./fx/TiltCard";
 
 const Academy = () => {
+  // Rekha's own photo (from the related page); the stock photo is only a fallback.
+  const photo = usePageImage({ path: "/professional-makeup-artist-course-bangalore" }) || academyImage;
+  const focus = usePageFocus({ path: "/professional-makeup-artist-course-bangalore" });
   const tracks = pagesByGroup("Academy");
   return (
     <section id="academy" className="relative bg-[#EBE6DB] py-20 md:py-32 scroll-mt-20 overflow-hidden" data-testid="academy-section">
@@ -37,7 +41,7 @@ const Academy = () => {
         </Reveal>
         <Reveal delay={0.15}>
           <TiltCard max={7} className="rounded-[24px] overflow-hidden shadow-[0_30px_80px_-30px_rgba(230,46,107,0.45)]">
-            <img width="800" height="1000" loading="lazy" decoding="async" src={academyImage} srcSet={srcSetFor(academyImage)} sizes="(min-width: 768px) 45vw, 100vw" alt="Academy · Studio Session" className="w-full h-[340px] sm:h-[420px] md:h-[520px] object-cover" />
+            <img width="800" height="1000" loading="lazy" decoding="async" src={photo} srcSet={srcSetFor(photo)} sizes="(min-width: 768px) 45vw, 100vw" alt="Rekha Krishnamurthy teaching eyeshadow application in a makeup class" style={focus ? { objectPosition: focus } : undefined} className="rk-photo w-full h-[340px] sm:h-[420px] md:h-[520px] object-cover" />
             <div className="absolute bottom-4 left-4 font-mono text-[11px] tracking-[0.15em] text-white bg-[#D6245F]/90 backdrop-blur px-3 py-1.5 rounded">Academy · Studio Session</div>
           </TiltCard>
         </Reveal>

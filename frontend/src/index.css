@@ -146,3 +146,16 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focu
 .skip-link:focus { top: 12px; }
 /* Blog list: off-screen cards skip layout/paint until scrolled near (faster load and taps). */
 .blog-card { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+
+/* Rekha's photos come from Instagram, shot in many different lights. A light, shared grade
+   (a touch warmer, a little more contrast) makes them read as one set with the site's pinks. */
+.rk-photo { filter: saturate(1.06) contrast(1.04) brightness(1.02) sepia(0.06); }
+/* Main banner frame: a faint rose wash and soft plum shading at the bottom, in brand colours. */
+.rk-photo-frame { position: relative; }
+.rk-photo-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(74, 37, 48, 0) 58%, rgba(74, 37, 48, 0.22) 100%),
+    linear-gradient(135deg, rgba(230, 46, 107, 0.10), rgba(255, 214, 226, 0.06));
+  mix-blend-mode: multiply;
+}

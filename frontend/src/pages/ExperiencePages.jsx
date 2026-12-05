@@ -5,15 +5,16 @@ import { SeoIntro } from "../components/SeoIntro";
 import CorporateMakeup from "../components/CorporateMakeup";
 import BridalPackages from "../components/BridalPackages";
 import { getPage } from "../lib/pages";
-import { usePageImage } from "../hooks/usePageImages";
+import { usePageImage, usePageFocus } from "../hooks/usePageImages";
 
 const Experience = ({ children, testid }) => {
   const page = getPage(useLocation().pathname);
   const image = usePageImage(page);
+  const focus = usePageFocus(page);
   return (
     <PageShell page={page} title={page?.name}>
       <div data-testid={testid}>
-        <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image} />
+        <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image} imageFocus={focus} />
         <SeoIntro page={page} />
         {children}
       </div>

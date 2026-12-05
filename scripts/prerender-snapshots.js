@@ -28,9 +28,12 @@ function cleanup() {
   const rootEl = document.getElementById("root").cloneNode(true);
   rootEl.querySelectorAll("script, style, noscript, canvas, iframe, video, svg, [aria-hidden='true'], form button[type='submit'] svg, [data-sonner-toaster]").forEach((el) => el.remove());
   rootEl.querySelectorAll("*").forEach((el) => {
+    // A photo's focus point (object-position) is kept, so the first paint crops around the face.
+    const focus = el.tagName === "IMG" && el.style && el.style.objectPosition;
     for (const a of [...el.attributes]) {
       if (a.name === "style" || a.name.startsWith("data-") || (a.name.startsWith("aria-") && !["aria-label", "aria-current", "aria-labelledby", "aria-describedby"].includes(a.name)) || a.name === "tabindex" || a.name.startsWith("on")) el.removeAttribute(a.name);
     }
+    if (focus) el.setAttribute("style", `object-position:${focus}`);
   });
   rootEl.querySelectorAll("input, select, textarea").forEach((el) => el.removeAttribute("value"));
   return rootEl.innerHTML.replace(/\s{2,}/g, " ").replace(/<!--.*?-->/g, "");

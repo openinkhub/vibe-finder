@@ -108,7 +108,7 @@ async function heroImages() {
 
 // The hero map embedded in each page, so the app starts with the same hero image the HTML shows
 // (no swap to a default image and back after the API call, which delayed the page's main paint).
-const heroBoot = (heroes) => `<script type="application/json" id="rk-page-images">${safeJson(Object.values(heroes || {}).map((d) => ({ path: d.path, image: d.image || "", alt_text: d.alt_text || "" })))}</script>`;
+const heroBoot = (heroes) => `<script type="application/json" id="rk-page-images">${safeJson(Object.values(heroes || {}).map((d) => ({ path: d.path, image: d.image || "", alt_text: d.alt_text || "", focus: d.focus || "" })))}</script>`;
 
 const faqSchema = (pairs) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pairs.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) });
 
@@ -136,6 +136,7 @@ async function pageHtml(urlPath) {
       const set = srcSetFor(wantHero);
       if (set) heroImg.attr("srcset", set); else heroImg.removeAttr("srcset");
     }
+    if (heroImg.length && hero && hero.focus) heroImg.css("object-position", hero.focus);
   }
   lateMain($);
   // Semi-bold words in the opening paragraph (Jost 600) swap in late on slow phones and move the

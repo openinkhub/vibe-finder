@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, imgUrl } from "../lib/api";
 
-const toMap = (list) => Object.fromEntries(list.map((x) => [x.path, { image: x.image, alt_text: x.alt_text }]));
+const toMap = (list) => Object.fromEntries(list.map((x) => [x.path, { image: x.image, alt_text: x.alt_text, focus: x.focus }]));
 // Start from the hero map the server embedded in the page, so the first render keeps the hero the HTML already shows.
 const boot = () => { try { const el = document.getElementById("rk-page-images"); return el ? toMap(JSON.parse(el.textContent)) : null; } catch { return null; } };
 let cache = typeof document !== "undefined" ? boot() : null;
@@ -31,4 +31,9 @@ const entry = (page, map) => map?.[mapKey(page)] || (page.formerPath ? map?.[pag
 export const heroImage = (page, map) => (page ? imgUrl(entry(page, map)?.image) || page.image : null);
 export const heroImageAlt = (page, map) => (page ? entry(page, map)?.alt_text || page.h1 || page.name : "");
 
+// Focus point saved with the photo ("x% y%", where the face is), for object-position.
+export const heroFocus = (page, map) => (page ? entry(page, map)?.focus || undefined : undefined);
+export const heroStyle = (page, map) => { const f = heroFocus(page, map); return f ? { objectPosition: f } : undefined; };
+
 export const usePageImage = (page) => heroImage(page, usePageImages());
+export const usePageFocus = (page) => heroFocus(page, usePageImages());

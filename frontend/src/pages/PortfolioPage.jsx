@@ -10,7 +10,7 @@ import { TiltCard } from "../components/fx/TiltCard";
 import { PageShell, PageHero } from "../components/PageShell";
 import { SeoIntro } from "../components/SeoIntro";
 import { getPage } from "../lib/pages";
-import { usePageImage, heroImageAlt, usePageImages } from "../hooks/usePageImages";
+import { usePageImage, heroImageAlt, usePageImages, heroFocus } from "../hooks/usePageImages";
 
 const Stage = ({ progress, index, total, src, name }) => {
   const seg = 1 / total;
@@ -89,7 +89,7 @@ const ParallaxItem = ({ p, d, sx, sy, i }) => {
   return (
     <motion.div style={{ x, y, rotateX, rotateY, z: d }} className={`${i % 3 === 1 ? "md:mt-16" : i % 3 === 2 ? "md:-mt-8" : ""}`} data-testid={`parallax-item-${i}`}>
       <TiltCard max={6} className="rounded-2xl overflow-hidden shadow-[0_30px_70px_-30px_rgba(74,37,48,0.45)]">
-        <img width="600" height="560" decoding="async" src={imgUrl(p.image)} srcSet={srcSetFor(p.image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={p.alt_text || p.caption} loading="lazy" className="w-full h-[220px] sm:h-[280px] md:h-[340px] object-cover" />
+        <img width="600" height="560" decoding="async" src={imgUrl(p.image)} srcSet={srcSetFor(p.image)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt={p.alt_text || p.caption} loading="lazy" style={p.focus ? { objectPosition: p.focus } : undefined} className="rk-photo w-full h-[220px] sm:h-[280px] md:h-[340px] object-cover" />
         <div className="absolute bottom-3 left-3 font-mono text-[10px] text-white bg-[#D6245F]/90 px-2 py-1 rounded">{p.cat} · {p.caption}</div>
       </TiltCard>
     </motion.div>
@@ -110,7 +110,7 @@ export default function PortfolioPage() {
   return (
     <PageShell page={page} title="Portfolio">
       <div className="bg-[#F4F1EA]" data-testid="portfolio-page">
-        <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image} imageAlt={heroImageAlt(page, map)} />
+        <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image} imageAlt={heroImageAlt(page, map)} imageFocus={heroFocus(page, map)} />
         <SeoIntro page={page} />
         <ScrollTransformation showcase={showcase} />
         <PortfolioGallery />
