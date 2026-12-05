@@ -125,6 +125,19 @@ router.put("/content/page-images/:slug", requireAdmin, upload.single("file"), ah
   res.json(clean(doc));
 }));
 
+// Set a page image straight from an Instagram post: body { code: "<post code or link>", alt_text }.
+router.post("/content/page-images/:slug/instagram", requireAdmin, ah(async (req, res) => {
+  const raw = String((req.body && req.body.code) || "").trim();
+  const code = (raw.match(/instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/) || [])[1] || raw;
+  let got;
+  try { got = await require("../lib/instagram").imageFromPost(code); } catch (e) { throw new HttpError(422, e.message); }
+  const url = await storeProcessedImage(got.buffer, "heroes", 1920, 220 * 1024);
+  const doc = { path: `/${req.params.slug}`, image: url, alt_text: cut(req.body.alt_text, 150), source: `instagram:${code}`, updated_at: nowIso() };
+  await c("page_images").updateOne({ path: doc.path }, { $set: doc }, { upsert: true });
+  heroChanged();
+  res.json(clean(doc));
+}));
+
 router.patch("/content/page-images/:slug", requireAdmin, ah(async (req, res) => {
   const path = `/${req.params.slug}`;
   const alt = String((req.body && req.body.alt_text) || "");
