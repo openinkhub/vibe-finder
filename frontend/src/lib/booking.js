@@ -7,7 +7,7 @@ import { getPage, COURSE_SERVICES, enquiryServiceFor } from "./pages";
 // we jump to it and put the cursor in the name field. Otherwise the form opens in a pop-up.
 
 const ACADEMY_SERVICES = [...COURSE_SERVICES, "Academy"].map((s) => s.toLowerCase());
-const SERVICE_GROUPS = ["Services", "Academy", "Experience"];
+const SERVICE_GROUPS = ["Services", "Academy", "Experience", "Service area", "Service Location"];
 
 // Pages that are not in the page list (blog posts) can say which form fits them.
 let context = null;

@@ -129,7 +129,7 @@ const Hero = ({ page, image, cta, onCta }) => {
   const map = usePageImages();
   const resolved = heroImage(page, map);
   const alt = heroImageAlt(page, map);
-  return <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image === null ? null : image ?? resolved} imageAlt={alt} imageFocus={image ? undefined : heroFocus(page, map)} cta={cta ?? page.heroCta} ctaTo={`/contact?service=${encodeURIComponent(enquiryServiceFor(page))}`} onCta={onCta} />;
+  return <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image === null ? null : image ?? resolved} imageAlt={alt} imageFocus={image ? undefined : heroFocus(page, map)} cta={cta ?? page.heroCta} ctaTo={enquiryServiceFor(page) ? `/contact?service=${encodeURIComponent(enquiryServiceFor(page))}` : "/contact"} onCta={onCta} />;
 };
 
 export const SheetPage = () => {
@@ -143,7 +143,7 @@ export const SheetPage = () => {
       <div data-testid={`sheet-page-${pathname.slice(1)}`}>
         <Hero page={page} />
         {page.group === "Academy" && <BatchBanner page={page} />}
-        <SeoIntro page={page} ctaTo={`/contact?service=${encodeURIComponent(enquiryServiceFor(page))}`} />
+        <SeoIntro page={page} ctaTo={enquiryServiceFor(page) ? `/contact?service=${encodeURIComponent(enquiryServiceFor(page))}` : "/contact"} />
         {hub ? <><ChildCards items={hub.children} /><div className="mt-12 max-w-3xl"><AuthorBio /></div></> : body ? <RichBody body={body} /> : body === undefined ? <div className="min-h-[60vh]" /> : page.comingSoon ? <ComingSoon faq={pathname === "/community" ? communityFaq : undefined} /> : <Body page={content} />}
         {page.group === "Portfolio" && <><PortfolioGallery limit={6} /><Section className="pt-8"><Link to="/portfolio" className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#E62E6B] text-[#C8215A] font-medium hover:bg-[#E62E6B] hover:text-white transition-colors" data-testid="full-portfolio-link">See the full portfolio <ArrowUpRight size={16} /></Link></Section></>}
         {!hub && (page.group === "Services" || page.group === "Academy") && (<><BrochureCta page={page} /><BookingPanel page={page} /></>)}

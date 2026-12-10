@@ -26,7 +26,11 @@ export const legalKeyByPath = { "/privacy": "privacy", "/terms": "terms", "/refu
 
 export const BOOKING_PATH = "/premium-bridal-makeup-booking";
 export const COURSE_SERVICES = ["Launchpad", "Bridal Artistry", "Self Grooming Workshop"];
-export const enquiryServiceFor = (page) => page.enquiryService || page.name;
+// The service an enquiry from this page is tagged with. Only pages about a service, course or area
+// have one; legal pages, the blog, About, Testimonials and similar pages leave it empty ("General").
+const SERVICE_PAGE_GROUPS = ["Services", "Academy", "Experience", "Portfolio", "Service area", "Service Location"];
+const NOT_A_SERVICE = /^(community|bridal experience)$/i;
+export const enquiryServiceFor = (page) => (page && (page.enquiryService || (SERVICE_PAGE_GROUPS.includes(page.group) && !NOT_A_SERVICE.test(page.name || "") ? page.name : ""))) || "";
 export const processPages = ["Makeup Trial", "Skin Consultation", "HD Makeup", "Airbrush Makeup"].map((n) => pages.find((p) => p.group === "Experience" && p.name === n));
 
 const pricingMap = [["self", "/bridal-makeup-course-bangalore"], ["party", "/party-makeup-artist-bangalore"], ["non-bridal", "/non-bridal-makeup"], ["non bridal", "/non-bridal-makeup"], ["engagement", "/engagement-makeup"], ["editorial", "/editorial-makeup"], ["fashion", "/fashion-makeup"], ["groom", "/groom-makeup-artist-bangalore"], ["bridal", "/bridal-makeup-artist-bangalore"]];
