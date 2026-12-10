@@ -1,6 +1,8 @@
 // Web Push alerts to the admin's phones and browsers (works with the admin page closed).
 // VAPID keys are created once and kept in the settings collection, so no server config is needed.
-const webpush = require("web-push");
+// Loaded defensively: if the host hasn't installed the package yet, the site keeps running without push.
+let webpush = null;
+try { webpush = require("web-push"); } catch (e) { console.error("Push alerts unavailable (web-push not installed):", e.message); }
 const { getDb, nowIso } = require("./core");
 
 const settings = () => getDb().collection("settings");
@@ -9,6 +11,7 @@ const CONTACT = "mailto:" + (process.env.ALERT_TO_EMAIL || "contact@rekhakrishna
 
 let keysPromise = null;
 function keys() {
+  if (!webpush) return Promise.reject(new Error("Push alerts aren't installed on the server yet — redeploy the site"));
   if (!keysPromise) {
     keysPromise = (async () => {
       if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) return { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY };
@@ -43,7 +46,7 @@ const count = () => subs().countDocuments({});
 async function notifyAll(payload) {
   let list;
   try { list = await subs().find({}).limit(50).toArray(); } catch (e) { return console.error("Push: could not read subscriptions:", e.message), { sent: 0 }; }
-  if (!list.length) return { sent: 0 };
+  if (!list.length || !webpush) return { sent: 0 };
   const k = await keys();
   const opts = { vapidDetails: { subject: CONTACT, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 24 * 3600, urgency: "high" };
   const body = JSON.stringify({ title: payload.title, body: payload.body || "", url: payload.url || "/admin", tag: payload.tag || "enquiry" });
