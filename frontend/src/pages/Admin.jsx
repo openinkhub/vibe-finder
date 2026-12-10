@@ -13,6 +13,7 @@ import { BlogEditor } from "./admin/BlogEditor";
 import { SeoPanel } from "./admin/SeoPanel";
 import { COURSE_SERVICES } from "../lib/pages";
 import { brand } from "../mock/mock";
+import { pushBlocker, pushStatus, enablePush, disablePush, testPush, applyAdminManifest, isIOS } from "../lib/push";
 
 const STATUSES = ["new", "replied", "booked", "closed"];
 const STATUS_STYLE = {
@@ -128,7 +129,9 @@ export default function Admin() {
   const [courseFilter, setCourseFilter] = useState("all");
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState("service-enquiries");
-  const [notify, setNotify] = useState(() => typeof Notification !== "undefined" && Notification.permission === "granted");
+  const [notify, setNotify] = useState(false);
+  const [pushMenu, setPushMenu] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const [actioningId, setActioningId] = useState(null);
   const prevUnseen = useRef(null);
 
@@ -142,7 +145,6 @@ export default function Admin() {
       const unseen = b.data.unseen || 0;
       if (prevUnseen.current != null && unseen > prevUnseen.current) {
         toast(`${unseen - prevUnseen.current} new enquir${unseen - prevUnseen.current === 1 ? "y" : "ies"} just arrived`, { icon: "💄" });
-        if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("New enquiry — Rekha Krishnamurthy", { body: `${a.data[0]?.name || "Someone"} · ${a.data[0]?.service || ""}`, icon: "/logo.png" });
       }
       prevUnseen.current = unseen;
     } catch (err) {
@@ -163,11 +165,41 @@ export default function Admin() {
   }, [user, refresh]);
 
   const markSeen = async () => { try { await api.post("/enquiries/mark-seen"); refresh(); } catch (err) { toast.error(errorText(err)); } };
+  // Push alerts (phones and browsers, even with the admin page closed).
+  useEffect(() => applyAdminManifest(), []);
+  useEffect(() => { if (user) pushStatus().then(setNotify); }, [user]);
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onMsg = (e) => { if (e.data?.type === "refresh") refresh(); };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+  }, [refresh]);
+  const PUSH_HELP = {
+    "ios-home-screen": "On iPhone: tap Share → Add to Home Screen, open “Rekha Admin” from the home screen, log in, then tap the bell again.",
+    unsupported: "This browser can't receive push alerts. Use Chrome, Edge, Firefox or Samsung Internet (or Safari on Mac).",
+    denied: "Notifications are blocked for this site. Allow them in the browser's site settings (lock icon next to the address), then tap the bell again.",
+  };
   const enableNotify = async () => {
-    if (typeof Notification === "undefined") { toast.error("Browser notifications aren't supported here"); return; }
-    const p = await Notification.requestPermission();
-    setNotify(p === "granted");
-    toast(p === "granted" ? "Browser alerts on — you'll be pinged on new enquiries" : "Notifications blocked in browser settings");
+    if (notify) { setPushMenu((m) => !m); return; }
+    const block = pushBlocker();
+    if (block) { toast(PUSH_HELP[block], { duration: 12000 }); return; }
+    setPushBusy(true);
+    try {
+      const r = await enablePush();
+      setNotify(true);
+      toast.success(`Alerts on for this device (${r.devices} device${r.devices === 1 ? "" : "s"} in total). New enquiries will now pop up even when the admin page is closed.`);
+    } catch (err) {
+      const code = err.code || (err.name === "NotAllowedError" ? "denied" : "");
+      toast.error(PUSH_HELP[code] || (err.response ? errorText(err) : "Couldn't turn on alerts — this browser couldn't reach its push service. Check the internet connection and try again."), { duration: 10000 });
+    } finally { setPushBusy(false); }
+  };
+  const sendTestPush = async () => {
+    setPushMenu(false);
+    try { const r = await testPush(); toast.success(`Test alert sent to ${r.sent} device${r.sent === 1 ? "" : "s"}`); } catch (err) { toast.error(errorText(err)); }
+  };
+  const turnOffPush = async () => {
+    setPushMenu(false);
+    try { await disablePush(); setNotify(false); toast("Alerts turned off on this device"); } catch (err) { toast.error(errorText(err)); }
   };
 
   const setStatus = async (id, status) => {
@@ -211,10 +243,19 @@ export default function Admin() {
           <Link to="/" className="flex items-center gap-3" data-testid="admin-logo-link"><img width="311" height="133" src={brand.logo} alt="Rekha Krishnamurthy" className="h-9 sm:h-10 w-auto" /></Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden sm:block font-mono text-[10px] uppercase tracking-wider text-[#8B7F82]">{user.email}</span>
-            <button onClick={enableNotify} className={`relative w-10 h-10 rounded-full border flex items-center justify-center ${notify ? "border-[#E62E6B] text-[#C8215A]" : "border-[#F1DCE3] text-[#4A2530]"}`} aria-label="Enable browser alerts" title={notify ? "Browser alerts on" : "Enable browser alerts"} data-testid="admin-notify-btn">
-              {notify ? <BellRing size={16} /> : <Bell size={16} />}
-              {stats?.unseen > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6245F] text-white text-[10px] font-bold flex items-center justify-center" data-testid="admin-unseen-badge">{stats.unseen}</span>}
-            </button>
+            <div className="relative">
+              <button onClick={enableNotify} disabled={pushBusy} className={`relative w-10 h-10 rounded-full border flex items-center justify-center ${notify ? "border-[#E62E6B] text-[#C8215A]" : "border-[#F1DCE3] text-[#4A2530]"}`} aria-label={notify ? "Alert settings" : "Turn on enquiry alerts"} title={notify ? "Alerts on for this device" : "Turn on enquiry alerts"} data-testid="admin-notify-btn">
+                {pushBusy ? <Loader2 size={16} className="animate-spin" /> : notify ? <BellRing size={16} /> : <Bell size={16} />}
+                {stats?.unseen > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6245F] text-white text-[10px] font-bold flex items-center justify-center" data-testid="admin-unseen-badge">{stats.unseen}</span>}
+              </button>
+              {pushMenu && (
+                <div className="absolute right-0 top-12 z-50 w-56 bg-white rounded-2xl border border-[#F1DCE3] shadow-xl p-2 text-sm" data-testid="admin-push-menu">
+                  <div className="px-3 py-2 text-xs text-[#8B7F82]">Enquiry alerts are on for this device{isIOS() ? " (home-screen app)" : ""}.</div>
+                  <button onClick={sendTestPush} className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#FBE9F0] text-[#4A2530]" data-testid="admin-push-test">Send a test alert</button>
+                  <button onClick={turnOffPush} className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#FBE9F0] text-[#8B7F82]" data-testid="admin-push-off">Turn off on this device</button>
+                </div>
+              )}
+            </div>
             <button onClick={() => refresh()} className="w-10 h-10 rounded-full border border-[#F1DCE3] flex items-center justify-center text-[#4A2530] hover:text-[#C8215A]" aria-label="Refresh" data-testid="admin-refresh-btn"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /></button>
             <button onClick={logout} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#D6245F] text-white text-sm font-medium hover:bg-[#C81F57]" data-testid="admin-logout-btn"><LogOut size={15} /> Logout</button>
           </div>

@@ -2,6 +2,7 @@ const express = require("express");
 const { getDb, HttpError, ah, uuid, nowIso, clean, str } = require("../lib/core");
 const { requireAdmin } = require("../lib/auth");
 const { alertsStatus, sendEnquiryAlert, sendStatusEmail } = require("../lib/mail");
+const { enquiryPush } = require("../lib/push");
 
 const router = express.Router();
 const STATUSES = ["new", "replied", "booked", "closed"];
@@ -27,6 +28,7 @@ router.post("/enquiries", ah(async (req, res) => {
   if (digits.length < 10 || digits.length > 15) throw new HttpError(422, "Enter a valid mobile number (10 digits, with country code if outside India)");
   await col().insertOne({ ...doc });
   sendEnquiryAlert(doc, "new");
+  enquiryPush(doc, "new");
   res.status(201).json(doc);
 }));
 

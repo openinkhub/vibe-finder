@@ -2,6 +2,7 @@ const express = require("express");
 const PDFDocument = require("pdfkit");
 const { getDb, HttpError, ah, uuid, nowIso } = require("../lib/core");
 const { sendBrochureAlert, sendBrochureEmail } = require("../lib/mail");
+const { brochurePush } = require("../lib/push");
 const { BROCHURE, CONTACT } = require("../lib/defaults.json");
 
 const router = express.Router();
@@ -70,6 +71,7 @@ router.post("/brochure/request", ah(async (req, res) => {
   const lead = { id: uuid(), path: slug, title: data.title, name: b.name ? String(b.name).slice(0, 120) : null, phone, email, mode, created_at: nowIso() };
   await getDb().collection("brochure_leads").insertOne({ ...lead });
   sendBrochureAlert(lead);
+  brochurePush(lead);
 
   if (mode === "download") {
     const filename = data.title.replace(/[ /]/g, "-").slice(0, 60) + ".pdf";

@@ -72,6 +72,7 @@ api.use(require("./server/routes/studio"));
 api.use(content.router);
 api.use(require("./server/routes/availability"));
 api.use(require("./server/routes/brochure"));
+api.use(require("./server/routes/push"));
 api.use(blog.router);
 api.use(seo.router);
 api.use((_q, _r, next) => next(new HttpError(404, "Not Found")));
@@ -137,6 +138,9 @@ app.use(ah(async (req, res, next) => {
 // ── Frontend ──
 app.use(express.static(BUILD_DIR, { index: false, redirect: false, maxAge: "1h", setHeaders: (res, p) => {
   if (/[\\/]static[\\/]/.test(p)) res.set("Cache-Control", "public, max-age=31536000, immutable");
+  // The admin push service worker must update promptly; its manifest is admin-only.
+  else if (/admin-sw\.js$/.test(p)) res.set({ "Cache-Control": "no-cache", "X-Robots-Tag": "noindex" });
+  else if (/\.webmanifest$/.test(p)) res.set({ "Cache-Control": "public, max-age=3600", "Content-Type": "application/manifest+json", "X-Robots-Tag": "noindex" });
   // Images and icons in the site root (logo, hero poster, favicons) change rarely.
   else if (/\.(png|jpe?g|webp|avif|svg|ico|woff2?)$/i.test(p)) res.set("Cache-Control", "public, max-age=2592000");
 } }));
