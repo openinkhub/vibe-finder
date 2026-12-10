@@ -27,6 +27,16 @@ async function send(params) {
     stamp(true);
     return true;
   } catch (e) {
+    // Sending domain not verified in Resend: fall back to Resend's shared test sender. Resend only
+    // delivers that to the Resend account owner's own address, so the CC is dropped.
+    if (/domain is not verified/i.test(e.message) && params.from !== "onboarding@resend.dev") {
+      const { cc, ...rest } = params;
+      try {
+        await post({ ...rest, from: "Rekha Website <onboarding@resend.dev>" });
+        stamp(true, e.message, "Sent from onboarding@resend.dev because rekhakrishnamurthy.com is not verified in Resend (no CC possible until it is).");
+        return true;
+      } catch (e2) { stamp(false, `${e.message} | fallback: ${e2.message}`); throw e2; }
+    }
     // Resend refuses the whole email when one recipient isn't allowed (e.g. a CC address while the
     // sending domain isn't verified). The alert still matters more than the copy: retry without CC.
     if (params.cc && params.cc.length && e.status >= 400 && e.status < 500) {
