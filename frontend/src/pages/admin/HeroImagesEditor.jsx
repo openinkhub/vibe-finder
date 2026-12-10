@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Upload, Loader2, RotateCcw, Check } from "lucide-react";
+import { Upload, Loader2, RotateCcw, Check, Crop } from "lucide-react";
 import { toast } from "sonner";
 import { api, errorText } from "../../lib/api";
 import { allPages } from "../../lib/pages";
+import { PhotoEditor } from "../../components/admin/PhotoEditor";
 import { usePageImages, heroImage, heroImageAlt, refreshPageImages } from "../../hooks/usePageImages";
 
 const GROUPS = ["Portfolio", "Services", "Academy", "Experience", "Service area", "Service Location", "Explore", "Header"];
@@ -12,6 +13,7 @@ const Row = ({ page, map }) => {
   const [altBusy, setAltBusy] = useState(false);
   const [alt, setAlt] = useState(map[page.path]?.alt_text || "");
   const fileRef = useRef(null);
+  const [editor, setEditor] = useState(null); // photo source being framed
   const slug = page.path.length > 1 ? page.path.slice(1) : "home";
   const custom = !!map[page.path]?.image;
 
@@ -19,10 +21,10 @@ const Row = ({ page, map }) => {
 
   const upload = async (file) => {
     if (!file) return;
-    const fd = new FormData(); fd.append("file", file); fd.append("alt_text", alt);
+    const fd = new FormData(); fd.append("file", file); fd.append("alt_text", alt); fd.append("focus", "");
     setBusy(true);
-    try { await api.put(`/content/page-images/${slug}`, fd, { timeout: 120000 }); await refreshPageImages(); toast.success(`${page.name} hero updated — live on its page and the home page`); }
-    catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
+    try { await api.put(`/content/page-images/${slug}`, fd, { timeout: 120000 }); await refreshPageImages(); toast.success(`${page.name} hero updated — live on its page and the home page`); setEditor(null); }
+    catch (e) { toast.error(errorText(e)); throw e; } finally { setBusy(false); }
   };
   const saveAlt = async () => {
     setAltBusy(true);
@@ -46,8 +48,10 @@ const Row = ({ page, map }) => {
           {altDirty && <button onClick={saveAlt} disabled={altBusy} className="shrink-0 w-7 h-7 rounded-lg bg-[#D6245F] text-white flex items-center justify-center disabled:opacity-60" aria-label="Save alt text" data-testid={`hero-alt-save-${slug}`}>{altBusy ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}</button>}
         </div>
       </div>
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} data-testid={`hero-file-${slug}`} />
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setEditor(f); e.target.value = ""; }} data-testid={`hero-file-${slug}`} />
       <button onClick={() => fileRef.current.click()} disabled={busy} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#D6245F] text-white text-xs font-medium hover:bg-[#C81F57] disabled:opacity-60" data-testid={`hero-upload-${slug}`}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Change</button>
+      {custom && <button onClick={() => setEditor(map[page.path].image)} disabled={busy} className="w-9 h-9 rounded-full border border-[#F1DCE3] text-[#4A2530] hover:border-[#E62E6B] flex items-center justify-center" aria-label="Crop current photo" title="Crop / re-frame current photo" data-testid={`hero-crop-${slug}`}><Crop size={14} /></button>}
+      {editor && <PhotoEditor kind="hero" source={editor} title={`${page.name} — frame the hero photo`} onCancel={() => setEditor(null)} onApply={upload} />}
       {custom && <button onClick={reset} disabled={busy} className="w-9 h-9 rounded-full border border-[#F1DCE3] text-[#8B7F82] hover:text-[#C8215A] flex items-center justify-center" aria-label="Reset" data-testid={`hero-reset-${slug}`}><RotateCcw size={14} /></button>}
     </div>
   );

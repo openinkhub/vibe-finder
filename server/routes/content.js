@@ -86,7 +86,10 @@ router.patch("/content/portfolio/:id", requireAdmin, upload.single("file"), ah(a
   const patch = pick(req.body || {}, { cat: 40, caption: 120, alt_text: 150 });
   if (req.body && req.body.focus !== undefined) patch.focus = cleanFocus(req.body.focus);
   // Optional new photo, replacing the old one.
-  if (req.file) patch.image = await storeProcessedImage(requireFile(req), "portfolio", 1800, 200 * 1024);
+  if (req.file) {
+    patch.image = await storeProcessedImage(requireFile(req), "portfolio", 1800, 200 * 1024);
+    if (patch.focus === undefined) patch.focus = "";
+  }
   const doc = await c("portfolio").findOneAndUpdate({ id: req.params.id, ...LIVE }, { $set: patch }, { returnDocument: "after" });
   if (!doc) throw new HttpError(404, "Not found");
   res.json(clean(doc));
@@ -129,7 +132,8 @@ router.get("/content/page-images", ah(async (_q, res) => res.json(clean(await c(
 
 router.put("/content/page-images/:slug", requireAdmin, upload.single("file"), ah(async (req, res) => {
   const url = await storeProcessedImage(requireFile(req), "heroes", 1920, 220 * 1024);
-  const doc = { path: `/${req.params.slug}`, image: url, alt_text: cut(req.body.alt_text, 150), updated_at: nowIso() };
+  // A new photo makes the old focus point meaningless; the admin's photo editor already framed it.
+  const doc = { path: `/${req.params.slug}`, image: url, alt_text: cut(req.body.alt_text, 150), focus: cleanFocus(req.body.focus), updated_at: nowIso() };
   await c("page_images").updateOne({ path: doc.path }, { $set: doc }, { upsert: true });
   heroChanged();
   res.json(clean(doc));
