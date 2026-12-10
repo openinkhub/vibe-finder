@@ -40,7 +40,7 @@ const Contact = ({ showBooking = true, requireTerms = false }) => {
     openWhatsApp(text);
     setSending(true);
     try {
-      await api.post("/enquiries", { ...form, email: form.email || null, date: form.date || null, message: form.message || null, look: look || null, look_image: lookImage || null, source, terms_accepted: requireTerms ? true : null });
+      await api.post("/enquiries", { ...form, email: form.email.trim(), date: form.date || null, message: form.message || null, look: look || null, look_image: lookImage || null, source, terms_accepted: requireTerms ? true : null });
       setSent(true);
       setAgreed(false);
       setForm({ name: "", email: "", phone: "", service: "Bridal", date: "", message: "" });
@@ -116,7 +116,7 @@ const Contact = ({ showBooking = true, requireTerms = false }) => {
             <form onSubmit={submit} className="space-y-5" data-testid="contact-form">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div><label htmlFor="contact-name" className="block text-sm text-[#5C4E52] mb-2">Name</label><input id="contact-name" name="name" value={form.name} onChange={handle} required placeholder="Full name" className={inputCls} data-testid="contact-name-input" /></div>
-                <div><label htmlFor="contact-email" className="block text-sm text-[#5C4E52] mb-2">Email</label><input type="email" id="contact-email" name="email" value={form.email} onChange={handle} placeholder="you@email.com" className={inputCls} data-testid="contact-email-input" /></div>
+                <div><label htmlFor="contact-email" className="block text-sm text-[#5C4E52] mb-2">Email *</label><input type="email" id="contact-email" name="email" value={form.email} onChange={handle} required autoComplete="email" title="Enter your email address — we send your enquiry confirmation here" placeholder="you@email.com" className={inputCls} data-testid="contact-email-input" /></div>
               </div>
               <div className="grid sm:grid-cols-2 gap-5">
                 <div><label htmlFor="contact-phone" className="block text-sm text-[#5C4E52] mb-2">Mobile number *</label><input id="contact-phone" name="phone" value={form.phone} onChange={handle} required pattern={PHONE_PATTERN} type="tel" inputMode="tel" autoComplete="tel" title="Enter a 10-digit mobile number" placeholder="+91 98XXX XXXXX" className={inputCls} data-testid="contact-phone-input" /></div>

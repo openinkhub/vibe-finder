@@ -22,7 +22,7 @@ export const BookingForm = ({ isCourse, service, dark = isCourse, source = "form
     openWhatsApp(text);
     setSending(true);
     try {
-      await api.post("/enquiries", { ...form, email: form.email || null, message: form.message || null, service: service || (isCourse ? "Academy" : "General"), source });
+      await api.post("/enquiries", { ...form, email: form.email.trim(), message: form.message || null, service: service || (isCourse ? "Academy" : "General"), source });
       setSent(true);
       setForm({ name: "", phone: "", email: "", message: "" });
       toast.success(isCourse ? "You're on the list — we'll be in touch about your seat!" : "Got it — we'll confirm availability shortly!");
@@ -42,7 +42,7 @@ export const BookingForm = ({ isCourse, service, dark = isCourse, source = "form
         <input name="name" required autoFocus={autoFocus} autoComplete="name" placeholder="Full name" aria-label="Full name" value={form.name} onChange={handle} className={inputCls} data-testid="booking-panel-name-input" />
         <input name="phone" required pattern={PHONE_PATTERN} type="tel" inputMode="tel" autoComplete="tel" title="Enter a 10-digit mobile number" placeholder="Mobile / WhatsApp number *" aria-label="Mobile or WhatsApp number" value={form.phone} onChange={handle} className={inputCls} data-testid="booking-panel-phone-input" />
       </div>
-      <input type="email" name="email" autoComplete="email" placeholder="Email (optional)" aria-label="Email" value={form.email} onChange={handle} className={inputCls} data-testid="booking-panel-email-input" />
+      <input type="email" name="email" required autoComplete="email" title="Enter your email address — we send your enquiry confirmation here" placeholder="Email *" aria-label="Email" value={form.email} onChange={handle} className={inputCls} data-testid="booking-panel-email-input" />
       <textarea name="message" rows={2} placeholder={isCourse ? "Any questions about the batch?" : "Tell us about your event and date (optional)"} aria-label="Message" value={form.message} onChange={handle} className={`${inputCls} resize-none`} data-testid="booking-panel-message-input" />
       <button type="submit" disabled={sending} className="w-full py-3.5 rounded-full font-medium transition-colors inline-flex items-center justify-center gap-2 bg-[#D6245F] text-white hover:bg-[#C81F57]" data-testid="booking-panel-submit-btn">
         {sending && <Loader2 size={16} className="animate-spin" />} {sending ? "Sending…" : isCourse ? "Send My Enquiry" : "Check My Availability"}

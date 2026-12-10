@@ -1,7 +1,7 @@
 const express = require("express");
 const { getDb, HttpError, ah, uuid, nowIso, clean, str } = require("../lib/core");
 const { requireAdmin } = require("../lib/auth");
-const { alertsStatus, sendEnquiryAlert, sendStatusEmail, lastMail } = require("../lib/mail");
+const { alertsStatus, sendEnquiryAlert, sendStatusEmail, sendEnquiryConfirmation, lastMail, EMAIL_RE } = require("../lib/mail");
 const { enquiryPush } = require("../lib/push");
 
 const router = express.Router();
@@ -10,11 +10,12 @@ const col = () => getDb().collection("enquiries");
 
 router.post("/enquiries", ah(async (req, res) => {
   const b = req.body || {};
+  if (!String(b.email || "").trim()) throw new HttpError(422, "Email is required — we send your enquiry confirmation there");
   const now = nowIso();
   const doc = {
     name: str(b, "name", { min: 1, max: 120, required: true }),
     phone: str(b, "phone", { min: 5, max: 40, required: true }),
-    email: str(b, "email", { max: 160 }),
+    email: str(b, "email", { min: 3, max: 160, required: true }).trim().toLowerCase(),
     service: str(b, "service", { max: 60, def: "Bridal" }),
     date: str(b, "date", { max: 40 }),
     message: str(b, "message", { max: 2000 }),
@@ -26,8 +27,10 @@ router.post("/enquiries", ah(async (req, res) => {
   };
   const digits = doc.phone.replace(/\D/g, "");
   if (digits.length < 10 || digits.length > 15) throw new HttpError(422, "Enter a valid mobile number (10 digits, with country code if outside India)");
+  if (!EMAIL_RE.test(doc.email)) throw new HttpError(422, "Enter a valid email address — we send your enquiry confirmation there");
   await col().insertOne({ ...doc });
   sendEnquiryAlert(doc, "new");
+  sendEnquiryConfirmation(doc);
   enquiryPush(doc, "new");
   res.status(201).json(doc);
 }));

@@ -53,6 +53,12 @@ async function send(params) {
   }
 }
 
+const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
+const SITE = process.env.SITE_URL || "https://rekhakrishnamurthy.com";
+const PHONE = "+91 98454 80507";
+const WA = "https://wa.me/919845480507";
+const replyTo = () => (process.env.ALERT_TO_EMAIL ? { reply_to: process.env.ALERT_TO_EMAIL } : {});
+
 const row = (k, v) => `<tr><td style='padding:6px 12px;color:#8B7F82;font-size:12px;text-transform:uppercase;letter-spacing:.1em'>${k}</td><td style='padding:6px 12px;color:#4A2530;font-size:15px'>${esc(v || "—")}</td></tr>`;
 
 async function sendEnquiryAlert(enquiry, kind = "new") {
@@ -70,6 +76,33 @@ async function sendEnquiryAlert(enquiry, kind = "new") {
     return await send({ from: sender(), ...alertTo(), subject: `${title}: ${enquiry.name || ""} · ${enquiry.service || ""}`, html });
   } catch (e) {
     console.error("Resend alert failed:", e.message);
+    return false;
+  }
+}
+
+// Sent to the person who filled in any enquiry form, right after they submit it.
+async function sendEnquiryConfirmation(enquiry) {
+  const to = enquiry.email;
+  if (!to || !EMAIL_RE.test(to) || !process.env.RESEND_API_KEY) return false;
+  const first = (enquiry.name || "there").trim().split(/\s+/)[0];
+  const isCourse = /academy|course|class|workshop|grooming|masterclass/i.test(enquiry.service || "");
+  const what = enquiry.service && !/^general$/i.test(enquiry.service) ? enquiry.service : (isCourse ? "the Academy" : "makeup");
+  const next = isCourse
+    ? "Rekha's team will contact you shortly with batch dates, fees and the next available seat."
+    : "Rekha's team will check availability for your date and contact you shortly on WhatsApp or phone.";
+  const html = `
+    <table style="font-family:Georgia,serif;border-collapse:collapse;background:#FBE9F0;border-radius:16px;padding:12px;max-width:520px">
+      <tr><td colspan="2" style="padding:16px 20px 4px;font-size:21px;color:#E62E6B">Thank you, ${esc(first)} — we've received your enquiry</td></tr>
+      <tr><td colspan="2" style="padding:4px 20px 12px;font-size:15px;color:#4A2530;line-height:1.6">Your request for <b>${esc(what)}</b> has reached Rekha Krishnamurthy Makeup &amp; Academy. ${esc(next)}</td></tr>
+      ${row("Name", enquiry.name)}${row("Mobile", enquiry.phone)}${row("Service", enquiry.service)}${enquiry.date ? row("Event date", enquiry.date) : ""}${enquiry.look ? row("Look", enquiry.look) : ""}${enquiry.message ? row("Message", enquiry.message) : ""}
+      <tr><td colspan="2" style="padding:14px 20px 6px;font-size:14px;color:#4A2530;line-height:1.6">Need an answer sooner? Call or WhatsApp <a href="tel:${PHONE.replace(/\s/g, "")}" style="color:#C8215A">${PHONE}</a> or <a href="${WA}" style="color:#C8215A">chat on WhatsApp</a>. You can also reply to this email.</td></tr>
+      <tr><td colspan="2" style="padding:6px 20px 18px;font-size:13px;color:#8B7F82">— Rekha Krishnamurthy · Makeup Artist &amp; Educator, Bengaluru · <a href="${SITE}" style="color:#8B7F82">${SITE.replace(/^https?:\/\//, "")}</a></td></tr>
+    </table>`;
+  const text = `Thank you, ${first} — we've received your enquiry for ${what}. ${next}\nCall/WhatsApp ${PHONE} · ${SITE}`;
+  try {
+    return await send({ from: sender(), to: [to], ...replyTo(), subject: `We've received your enquiry — Rekha Krishnamurthy`, html, text });
+  } catch (e) {
+    console.error("Enquiry confirmation email failed:", e.message);
     return false;
   }
 }
@@ -128,12 +161,12 @@ async function sendBrochureEmail(to, data, pdf) {
       <tr><td style="padding:0 20px 16px;font-size:13px;color:#8B7F82">— Rekha Krishnamurthy · Makeup Artist &amp; Educator</td></tr>
     </table>`;
   try {
-    return await send({ from: sender(), to: [to], subject: `Your brochure: ${data.title}`, html, attachments: [{ filename, content: pdf.toString("base64") }] });
+    return await send({ from: sender(), to: [to], ...replyTo(), subject: `Your brochure: ${data.title}`, html, attachments: [{ filename, content: pdf.toString("base64") }] });
   } catch (e) {
     console.error("Brochure email failed:", e.message);
     return false;
   }
 }
 
-module.exports = { lastMail, send,
+module.exports = { lastMail, send, EMAIL_RE, sendEnquiryConfirmation,
   alertsStatus, sendEnquiryAlert, sendStatusEmail, sendBrochureAlert, sendBrochureEmail };

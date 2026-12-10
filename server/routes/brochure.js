@@ -1,7 +1,7 @@
 const express = require("express");
 const PDFDocument = require("pdfkit");
 const { getDb, HttpError, ah, uuid, nowIso } = require("../lib/core");
-const { sendBrochureAlert, sendBrochureEmail } = require("../lib/mail");
+const { sendBrochureAlert, sendBrochureEmail, EMAIL_RE } = require("../lib/mail");
 const { brochurePush } = require("../lib/push");
 const { BROCHURE, CONTACT } = require("../lib/defaults.json");
 
@@ -55,7 +55,7 @@ router.post("/brochure/request", ah(async (req, res) => {
   const b = req.body || {};
   const p = String(b.path || "");
   if (!p || p.length > 120) throw new HttpError(422, "path is required");
-  const email = String(b.email || "");
+  const email = String(b.email || "").trim().toLowerCase();
   if (email.length < 3 || email.length > 160) throw new HttpError(422, "email is required");
   const phone = String(b.phone || "").trim().slice(0, 40);
   const digits = phone.replace(/\D/g, "");
@@ -65,7 +65,7 @@ router.post("/brochure/request", ah(async (req, res) => {
   const data = BROCHURE[slug];
   if (!data) throw new HttpError(404, "Brochure not available for this page");
   if (!["download", "email"].includes(mode)) throw new HttpError(400, "mode must be 'download' or 'email'");
-  if (!email.includes("@")) throw new HttpError(400, "Enter a valid email address");
+  if (!EMAIL_RE.test(email)) throw new HttpError(422, "Enter a valid email address");
 
   const pdf = await buildPdf(data);
   const lead = { id: uuid(), path: slug, title: data.title, name: b.name ? String(b.name).slice(0, 120) : null, phone, email, mode, created_at: nowIso() };
@@ -76,7 +76,9 @@ router.post("/brochure/request", ah(async (req, res) => {
   if (mode === "download") {
     const filename = data.title.replace(/[ /]/g, "-").slice(0, 60) + ".pdf";
     res.set("Content-Disposition", `attachment; filename="${filename}"`);
-    return res.type("application/pdf").send(pdf);
+    res.type("application/pdf").send(pdf);
+    // Every form gets an email after submission: send a copy of the brochure too.
+    return void sendBrochureEmail(email, data, pdf).catch(() => {});
   }
   if (!(await sendBrochureEmail(email, data, pdf))) throw new HttpError(502, "Couldn't email the brochure right now — please try Download instead.");
   res.json({ success: true });
