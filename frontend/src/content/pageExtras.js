@@ -103,7 +103,7 @@ export const pageExtras = {
     sections: [
       { h: "About This Portfolio", p: [
         "This makeup portfolio shows real work by Rekha across weddings, events, shoots and classes. Each photo was made for one person, one outfit and one setting. So use it to judge her skill and range, not as a menu of fixed looks.",
-        "The scroll section above shows how one face moves from bare skin to a full look. Then the gallery below groups the work by type. You can also open a service page to see more photos of one kind of look.",
+        "The gallery above groups the work by type, so you can compare bridal, party, editorial and shoot looks side by side. You can also open a service page to see more photos of one kind of look.",
       ] },
       { h: "Bridal Looks", p: [
         "Bridal work is the heart of this portfolio. You will see soft, glowing skin for morning muhurthams. You will also see deeper, richer looks for evening receptions.",

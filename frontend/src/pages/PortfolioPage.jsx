@@ -1,55 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "@/lib/motion";
+import React, { useEffect, useState } from "react";
+import { motion, useTransform, useMotionValue, useSpring } from "@/lib/motion";
 import { api, imgUrl } from "../lib/api";
 import { srcSetFor } from "../lib/img";
 import { portfolio as fallback } from "../mock/mock";
-import { useShowcase } from "../hooks/useShowcase";
-import { LAB_LOOKS } from "../components/lab/faceTexture";
 import { Reveal } from "../components/fx/Reveal";
 import { TiltCard } from "../components/fx/TiltCard";
 import { PageShell, PageHero } from "../components/PageShell";
 import { SeoIntro } from "../components/SeoIntro";
 import { getPage } from "../lib/pages";
 import { usePageImage, heroImageAlt, usePageImages, heroFocus } from "../hooks/usePageImages";
-
-const Stage = ({ progress, index, total, src, name }) => {
-  const seg = 1 / total;
-  const start = index * seg;
-  const opacity = useTransform(progress, [Math.max(0, start - seg * 0.35), start, start + seg * 0.65, Math.min(1, start + seg)], [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0]);
-  const scale = useTransform(progress, [start, start + seg], [1.04, 1]);
-  return (
-    <motion.img width={500} height={600} decoding="async" loading={index === 0 ? "eager" : "lazy"} src={src} alt={name} style={{ opacity, scale }} className="absolute inset-0 w-full h-full object-cover" draggable={false} data-testid={`morph-stage-${index}`} />
-  );
-};
-
-const ScrollTransformation = ({ showcase }) => {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const looks = showcase?.looks || [];
-  const frames = [{ key: "before", name: "Bare skin", url: showcase?.before || "/sample-face.jpg" }, ...looks.map((l) => ({ ...l, url: imgUrl(l.url) }))];
-  const [idx, setIdx] = useState(0);
-  useEffect(() => scrollYProgress.on("change", (v) => setIdx(Math.min(frames.length - 1, Math.floor(v * frames.length)))), [scrollYProgress, frames.length]);
-  const cur = frames[idx] || frames[0];
-  const lab = LAB_LOOKS.find((l) => l.key === cur.key);
-
-  return (
-    <section ref={ref} className="relative bg-[#F4F1EA]" style={{ height: `${Math.max(2, frames.length) * 100}vh` }} data-testid="scroll-transformation">
-      <div className="sticky top-0 h-screen flex items-center">
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-6 md:px-10 w-full grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-16 items-center">
-          <div className="order-2 lg:order-1">
-            <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Scroll to transform · {String(idx + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}</span>
-            <h2 className="font-display text-[#4A2530] text-4xl sm:text-5xl lg:text-7xl leading-[1.02] mt-4" data-testid="morph-title">{cur.name}</h2>
-            <p className="mt-4 text-sm sm:text-base text-[#5C4E52] max-w-md">{idx === 0 ? "First, every transformation starts with skin prep: hydrated, primed and ready to hold a twelve-hour look." : `${cur.name} — lips ${lab?.lips || ""}, cheeks ${lab?.blush || ""}, eyes ${lab?.eyes || ""}. Keep scrolling to move through the looks.`}</p>
-            <div className="mt-6 flex gap-1.5" aria-hidden>{frames.map((f, i) => <span key={f.key} className={`h-1 rounded-full transition-all duration-500 ${i === idx ? "w-10 bg-[#E62E6B]" : "w-4 bg-[#F4B7CE]"}`} />)}</div>
-          </div>
-          <div className="order-1 lg:order-2 relative h-[52vh] sm:h-[60vh] lg:h-[78vh] rounded-[28px] overflow-hidden bg-[#FBE9F0] shadow-[0_40px_100px_-40px_rgba(230,46,107,0.5)]">
-            {frames.map((f, i) => <Stage key={f.key} progress={scrollYProgress} index={i} total={frames.length} src={f.url} name={f.name} />)}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
 
 const ParallaxGallery = ({ items }) => {
   const mx = useMotionValue(0), my = useMotionValue(0);
@@ -103,7 +62,6 @@ export const PortfolioGallery = ({ limit }) => {
 };
 
 export default function PortfolioPage() {
-  const showcase = useShowcase();
   const page = getPage("/portfolio");
   const map = usePageImages();
   const image = usePageImage(page);
@@ -112,7 +70,6 @@ export default function PortfolioPage() {
       <div className="bg-[#F4F1EA]" data-testid="portfolio-page">
         <PageHero eyebrow={page.eyebrow} title={page.heroHeadline} subtitle={page.heroSub} image={image} imageAlt={heroImageAlt(page, map)} imageFocus={heroFocus(page, map)} />
         <SeoIntro page={page} />
-        <ScrollTransformation showcase={showcase} />
         <PortfolioGallery />
       </div>
     </PageShell>
