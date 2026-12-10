@@ -2,20 +2,45 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[c]);
 
 const configured = () => Boolean(process.env.RESEND_API_KEY) && Boolean(process.env.ALERT_TO_EMAIL);
-const alertsStatus = () => ({ email: configured(), in_app: true });
+// Last email result, shown in the admin panel so a failing setup is visible instead of silent.
+const lastMail = { ok: null, at: null, error: null, note: null };
+const alertsStatus = () => ({ email: configured(), in_app: true, sender_domain: (sender().split("@")[1] || ""), cc: alertCc(), last: lastMail });
 const sender = () => process.env.SENDER_EMAIL || "onboarding@resend.dev";
 // Every business notification (enquiry and brochure alerts) is copied to this address.
 const alertCc = () => (process.env.ALERT_CC_EMAIL || "ria_1_a@yahoo.com").split(",").map((x) => x.trim()).filter((x) => x && x.toLowerCase() !== String(process.env.ALERT_TO_EMAIL || "").toLowerCase());
 const alertTo = () => ({ to: [process.env.ALERT_TO_EMAIL], ...(alertCc().length ? { cc: alertCc() } : {}) });
 
-async function send(params) {
+async function post(params) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify(params),
   });
-  if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) { const err = new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 300)}`); err.status = r.status; throw err; }
   return true;
+}
+
+async function send(params) {
+  const stamp = (ok, error, note) => Object.assign(lastMail, { ok, at: new Date().toISOString(), error: error || null, note: note || null });
+  try {
+    await post(params);
+    stamp(true);
+    return true;
+  } catch (e) {
+    // Resend refuses the whole email when one recipient isn't allowed (e.g. a CC address while the
+    // sending domain isn't verified). The alert still matters more than the copy: retry without CC.
+    if (params.cc && params.cc.length && e.status >= 400 && e.status < 500) {
+      const { cc, ...rest } = params;
+      try {
+        await post(rest);
+        stamp(true, e.message, `Sent without the CC (${cc.join(", ")}) — Resend refused it. Verify the sending domain in Resend to allow CC copies.`);
+        console.error("Resend refused the CC; alert sent without it:", e.message);
+        return true;
+      } catch (e2) { stamp(false, e2.message); throw e2; }
+    }
+    stamp(false, e.message);
+    throw e;
+  }
 }
 
 const row = (k, v) => `<tr><td style='padding:6px 12px;color:#8B7F82;font-size:12px;text-transform:uppercase;letter-spacing:.1em'>${k}</td><td style='padding:6px 12px;color:#4A2530;font-size:15px'>${esc(v || "—")}</td></tr>`;
@@ -100,4 +125,5 @@ async function sendBrochureEmail(to, data, pdf) {
   }
 }
 
-module.exports = { alertsStatus, sendEnquiryAlert, sendStatusEmail, sendBrochureAlert, sendBrochureEmail };
+module.exports = { lastMail, send,
+  alertsStatus, sendEnquiryAlert, sendStatusEmail, sendBrochureAlert, sendBrochureEmail };

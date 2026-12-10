@@ -1,7 +1,7 @@
 const express = require("express");
 const { getDb, HttpError, ah, uuid, nowIso, clean, str } = require("../lib/core");
 const { requireAdmin } = require("../lib/auth");
-const { alertsStatus, sendEnquiryAlert, sendStatusEmail } = require("../lib/mail");
+const { alertsStatus, sendEnquiryAlert, sendStatusEmail, lastMail } = require("../lib/mail");
 const { enquiryPush } = require("../lib/push");
 
 const router = express.Router();
@@ -30,6 +30,12 @@ router.post("/enquiries", ah(async (req, res) => {
   sendEnquiryAlert(doc, "new");
   enquiryPush(doc, "new");
   res.status(201).json(doc);
+}));
+
+// Send a sample enquiry alert now and report exactly what the mail service said.
+router.post("/alerts/test-email", requireAdmin, ah(async (_req, res) => {
+  const ok = await sendEnquiryAlert({ name: "Test alert", phone: "—", email: "", service: "Test", date: "", message: "This is a test of the website's enquiry email alerts." }, "new");
+  res.json({ ok: Boolean(ok), status: alertsStatus(), last: lastMail });
 }));
 
 router.get("/enquiries", requireAdmin, ah(async (req, res) => {
