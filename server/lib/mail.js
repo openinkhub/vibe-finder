@@ -4,6 +4,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const configured = () => Boolean(process.env.RESEND_API_KEY) && Boolean(process.env.ALERT_TO_EMAIL);
 const alertsStatus = () => ({ email: configured(), in_app: true });
 const sender = () => process.env.SENDER_EMAIL || "onboarding@resend.dev";
+// Every business notification (enquiry and brochure alerts) is copied to this address.
+const alertCc = () => (process.env.ALERT_CC_EMAIL || "ria_1_a@yahoo.com").split(",").map((x) => x.trim()).filter((x) => x && x.toLowerCase() !== String(process.env.ALERT_TO_EMAIL || "").toLowerCase());
+const alertTo = () => ({ to: [process.env.ALERT_TO_EMAIL], ...(alertCc().length ? { cc: alertCc() } : {}) });
 
 async function send(params) {
   const r = await fetch("https://api.resend.com/emails", {
@@ -29,7 +32,7 @@ async function sendEnquiryAlert(enquiry, kind = "new") {
       ${lookImg}
     </table>`;
   try {
-    return await send({ from: sender(), to: [process.env.ALERT_TO_EMAIL], subject: `${title}: ${enquiry.name || ""} · ${enquiry.service || ""}`, html });
+    return await send({ from: sender(), ...alertTo(), subject: `${title}: ${enquiry.name || ""} · ${enquiry.service || ""}`, html });
   } catch (e) {
     console.error("Resend alert failed:", e.message);
     return false;
@@ -73,7 +76,7 @@ async function sendBrochureAlert(lead) {
       ${row("Name", lead.name)}${row("Mobile", lead.phone)}${row("Email", lead.email)}${row("Mode", lead.mode)}
     </table>`;
   try {
-    return await send({ from: sender(), to: [process.env.ALERT_TO_EMAIL], subject: `Brochure request: ${lead.title || ""}`, html });
+    return await send({ from: sender(), ...alertTo(), subject: `Brochure request: ${lead.title || ""}`, html });
   } catch (e) {
     console.error("Brochure alert failed:", e.message);
     return false;
