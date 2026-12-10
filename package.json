@@ -24,6 +24,7 @@
     "marked": "^14.1.4",
     "mongodb": "^7.9.1",
     "multer": "^2.0.2",
+    "nodemailer": "^6.10.1",
     "pdfkit": "^0.15.2",
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.5",

@@ -73,6 +73,7 @@ api.use(content.router);
 api.use(require("./server/routes/availability"));
 api.use(require("./server/routes/brochure"));
 api.use(require("./server/routes/push"));
+api.use(require("./server/routes/mailsettings"));
 api.use(blog.router);
 api.use(seo.router);
 api.use((_q, _r, next) => next(new HttpError(404, "Not Found")));

@@ -37,13 +37,13 @@ Use the temporary domain Hostinger gives you for testing.
 ## 4. Trial checklist (on the temporary domain)
 - Home, service, academy and blog pages load with images
 - `/admin` login works; edit a price, upload a portfolio image, add a blog post
-- Enquiry form submits and the alert email arrives (needs Resend vars)
+- Enquiry form submits and the alert email arrives (set the mailbox in Admin → Email; sent via Hostinger SMTP)
 - Brochure download works
 - `/sitemap.xml` lists blog posts
 
 ## 5. Go live
 1. Merge `hostinger` into `main` and switch the Web App branch to `main`.
-2. Point `rekhakrishnamurthy.com` at Hostinger (DNS), keep the Resend DNS records.
+2. Point `rekhakrishnamurthy.com` at Hostinger (DNS), keep the Hostinger email MX/SPF/DKIM records.
 3. Keep Emergent running a few days as a fallback, then cancel it.
 
 ## Notes

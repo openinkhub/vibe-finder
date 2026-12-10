@@ -1,0 +1,20 @@
+const express = require("express");
+const { ah, HttpError } = require("../lib/core");
+const { requireAdmin } = require("../lib/auth");
+const mail = require("../lib/mail");
+
+const router = express.Router();
+
+router.get("/mail/settings", requireAdmin, ah(async (_req, res) => res.json({ ...(await mail.getSettings()), status: mail.alertsStatus() })));
+
+router.put("/mail/settings", requireAdmin, ah(async (req, res) => {
+  try { res.json(await mail.saveSettings(req.body || {})); } catch (e) { throw new HttpError(422, e.message); }
+}));
+
+// Log in to the mail server without sending anything.
+router.post("/mail/verify", requireAdmin, ah(async (_req, res) => {
+  try { await mail.verify(); res.json({ ok: true }); }
+  catch (e) { res.json({ ok: false, error: `${e.responseCode || e.code || ""} ${String(e.response || e.message).slice(0, 300)}`.trim() }); }
+}));
+
+module.exports = router;

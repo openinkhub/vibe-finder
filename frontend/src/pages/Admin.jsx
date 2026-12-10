@@ -11,6 +11,7 @@ import { HeroImagesEditor } from "./admin/HeroImagesEditor";
 import { BatchesEditor } from "./admin/BatchesEditor";
 import { BlogEditor } from "./admin/BlogEditor";
 import { SeoPanel } from "./admin/SeoPanel";
+import { EmailSettings } from "./admin/EmailSettings";
 import { COURSE_SERVICES } from "../lib/pages";
 import { brand } from "../mock/mock";
 import { pushBlocker, pushStatus, enablePush, disablePush, testPush, applyAdminManifest, isIOS } from "../lib/push";
@@ -275,6 +276,7 @@ export default function Admin() {
             ["batches", "Batches", BookOpen, 0],
             ["blog", "Blog", Newspaper, 0],
             ["seo", "SEO", SearchCheck, 0],
+            ["email", "Email", Mail, 0],
           ].map(([k, label, Icon, badge]) => (
             <button key={k} onClick={() => setTab(k)} className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium border transition-colors ${tab === k ? "bg-[#D6245F] border-[#E62E6B] text-white" : "bg-white border-[#F1DCE3] text-[#4A2530] hover:border-[#E62E6B]"}`} data-testid={`admin-tab-${k}`}>
               <Icon size={15} /> {label}{badge > 0 && <span className={`ml-1 px-1.5 rounded-full text-[10px] ${tab === k ? "bg-white text-[#C8215A]" : "bg-[#D6245F] text-white"}`}>{badge}</span>}
@@ -289,9 +291,10 @@ export default function Admin() {
         {tab === "heroes" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Editable content</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Page hero images</h1><HeroImagesEditor /></>)}
         {tab === "batches" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Academy</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Next batch dates</h1><BatchesEditor /></>)}
         {tab === "blog" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Editable content</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Blog posts</h1><BlogEditor /></>)}
+        {tab === "email" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Settings</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Email (Hostinger)</h1><EmailSettings /></>)}
         {tab === "seo" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Search & AI visibility</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">SEO</h1><SeoPanel /></>)}
 
-        {(tab === "service-enquiries" || tab === "course-enquiries") && stats?.alerts && !stats.alerts.email && <p className="mb-6 text-xs text-[#8B7F82] bg-white border border-[#F1DCE3] rounded-xl px-4 py-2.5 inline-block" data-testid="admin-alerts-note">In-app alerts are on. Email alerts will switch on automatically once RESEND_API_KEY and ALERT_TO_EMAIL are added to the backend .env.</p>}
+        {(tab === "service-enquiries" || tab === "course-enquiries") && stats?.alerts && !stats.alerts.email && <p className="mb-6 text-xs text-[#8B7F82] bg-white border border-[#F1DCE3] rounded-xl px-4 py-2.5 inline-block" data-testid="admin-alerts-note">In-app alerts are on. Email alerts are off until the Hostinger mailbox is set up — <button onClick={() => setTab("email")} className="underline text-[#C8215A]">open Email settings</button>.</p>}
 
         {tab === "service-enquiries" && (
           <>
