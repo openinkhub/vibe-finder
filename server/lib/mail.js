@@ -58,8 +58,8 @@ async function send(params) {
   if (!canSend()) { stamp(false, "Email isn't set up — add the mailbox and password in Admin → Email"); throw new Error(lastMail.error); }
   const msg = {
     from: { name: cfg.from_name || "Rekha Krishnamurthy", address: cfg.user },
-    to: params.to, cc: params.cc, replyTo: params.reply_to, subject: params.subject, html: params.html, text: params.text,
-    attachments: (params.attachments || []).map((a) => ({ filename: a.filename, content: Buffer.isBuffer(a.content) ? a.content : Buffer.from(a.content, "base64") })),
+    to: params.to, cc: params.cc, bcc: params.bcc, replyTo: params.reply_to, subject: params.subject, html: params.html, text: params.text,
+    attachments: (params.attachments || []).map((a) => ({ filename: a.filename, content: Buffer.isBuffer(a.content) ? a.content : Buffer.from(a.content, "base64"), ...(a.cid ? { cid: a.cid, contentDisposition: "inline" } : {}), ...(a.contentType ? { contentType: a.contentType } : {}) })),
   };
   try {
     const info = await transport().sendMail(msg);

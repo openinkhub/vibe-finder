@@ -17,4 +17,17 @@ router.post("/mail/verify", requireAdmin, ah(async (_req, res) => {
   catch (e) { res.json({ ok: false, error: `${e.responseCode || e.code || ""} ${String(e.response || e.message).slice(0, 300)}`.trim() }); }
 }));
 
+// Vendor partnership emails for guest posts.
+router.get("/outreach", requireAdmin, ah(async (_req, res) => res.json(await require("../lib/outreach").list())));
+router.get("/outreach/preview/:slug", requireAdmin, ah(async (req, res) => {
+  try { const { msg } = await require("../lib/outreach").build(req.params.slug); res.type("html").send(msg.html.replace(/cid:rk-logo/g, "/logo.png")); }
+  catch (e) { throw new HttpError(404, e.message); }
+}));
+router.post("/outreach/send", requireAdmin, ah(async (req, res) => {
+  const b = req.body || {};
+  if (!b.slug) throw new HttpError(422, "slug is required");
+  try { res.json(await require("../lib/outreach").send(String(b.slug), { testTo: b.test_to ? String(b.test_to).trim() : "", force: !!b.force })); }
+  catch (e) { throw new HttpError(422, e.message); }
+}));
+
 module.exports = router;
