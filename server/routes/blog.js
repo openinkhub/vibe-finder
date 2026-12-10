@@ -97,6 +97,14 @@ const storeFeatured = (buf) => storeProcessedImage(buf, "blog", 1600, 100 * 1024
 // Same sitemap as /sitemap.xml (honours the SEO settings saved in the admin).
 router.get("/sitemap.xml", ah(async (_q, res) => res.type("application/xml").send(await require("../lib/seo/site").sitemapXml())));
 
+// Import the approved vendor guest posts (server/data/guest-posts). Existing slugs are skipped.
+router.post("/blog/import-guest-posts", requireAdmin, ah(async (req, res) => {
+  const b = req.body || {};
+  const result = await require("../lib/guestPosts").importAll({ only: Array.isArray(b.only) ? b.only : null, dryRun: !!b.dry_run });
+  for (const r of result) if (r.status === "imported" && isLive({ publish_date: r.publish_date })) indexNow.notify([`/blog/${r.slug}`, "/blog"], "guest post");
+  res.json({ result });
+}));
+
 router.get("/blog/api-key", requireAdmin, ah(async (_q, res) => res.json({ api_key: await getOrCreateApiKey() })));
 
 router.post("/blog/api-key/regenerate", requireAdmin, ah(async (_q, res) => {
