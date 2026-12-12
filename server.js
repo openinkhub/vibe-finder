@@ -233,6 +233,7 @@ async function initDatabase() {
   await migrateMovedPages(db).catch((e) => console.error("Moved-page migration failed:", e.message));
   scheduleSpeedTests(db);
   require("./server/lib/seo/indexnow").schedule();
+  require("./server/lib/guestSchedule").schedule();
   // Build every page's HTML once in the background, so the first visitors after a deploy
   // don't wait for it.
   setTimeout(async () => {
