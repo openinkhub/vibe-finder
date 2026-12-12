@@ -49,11 +49,6 @@ export const VENDOR_CATEGORIES = [
       "Mixes posed family photos with candid shots, and also shoots pre-wedding sessions.",
       "Great for families who want both the classic group photos and candid frames.",
     ]],
-    ["Pixel Stream Studios", "https://www.pixelstream.in/", "", [
-      "Photo and film team for weddings; also does couple shoots.",
-      "Wedding photo and video crew that can also plan your couple shoot before the big day.",
-      "Covers weddings with photos and film, so you can book one team for both.",
-    ]],
     ["Artistic Pictures", "https://www.artisticpicturesproduction.com/", "", [
       "Wedding photos and films, so the result feels real and unposed.",
       "Photo and film team that keeps things natural, with few staged poses.",
@@ -98,21 +93,6 @@ export const VENDOR_CATEGORIES = [
       "Known for fine bridal designs that cover the full hands and feet.",
       "A fit for brides who want a full, detailed bridal mehndi.",
     ]],
-    ["Laxman Mehendi Artist", IG("laxman_bridalmehndiartist"), "E", [
-      "Indiranagar-based artist for bridal mehendi; also does mothers and sisters.",
-      "Bridal mehendi artist in Indiranagar who can also cover close family.",
-      "East Bangalore artist for the bride's mehendi and the family's too.",
-    ]],
-    ["Arun Mehandi Art", IG("arun_mehandi_art_123"), "", [
-      "Bridal and party mehendi in both classic and modern patterns.",
-      "Does classic bridal mehendi and also lighter modern designs for guests.",
-      "Choose him for a mix of old-style and modern patterns.",
-    ]],
-    ["Suraj Mehandi Artist", IG("suraj.mehandi_artist"), "S", [
-      "South Bangalore mehendi artist for brides and the women in their homes.",
-      "Arekere-based artist for bridal mehendi and family members.",
-      "Handy for South Bangalore homes, since he is based near Arekere.",
-    ]],
   ] },
   { key: "food", title: "Caterers", list: [
     ["Sri Hariharasuta Caterers", IG("sri_hariharasutacaterers"), "", [
@@ -146,11 +126,6 @@ export const VENDOR_CATEGORIES = [
       "Full wedding planning, from venue and vendors to guest care.",
       "Planner that handles the venue, vendors and guests, so the family can relax.",
       "Helpful when you want one team to run the whole wedding for you.",
-    ]],
-    ["Oh Yes Events", "https://www.ohyesevents.com/", "", [
-      "Wedding planning and décor for city weddings, and also for weddings out of town.",
-      "Plans weddings in Bangalore and also away from the city.",
-      "Look at them if you may take the wedding out of town.",
     ]],
     ["Poonam Mayank Sharma", "https://www.poonammayanksharma.co.in/", "", [
       "Wedding planner and flower designer behind Flowers by Design.",
@@ -196,11 +171,6 @@ export const VENDOR_CATEGORIES = [
     ]],
   ] },
   { key: "jewels", title: "Bridal Jewellery", list: [
-    ["Ravi's Wedding Collection", IG("raviswedding"), "E", [
-      "Store for bridal jewellery sets; it also stocks wedding add-ons.",
-      "Shop for bridal sets and other wedding add-ons.",
-      "One stop for bridal jewellery sets and small wedding extras.",
-    ]],
     ["Pihtara Jewels", "https://www.pihtarajewels.com/", "", [
       "Bangalore label for bridal and festive jewellery.",
       "Local label for wedding and festival jewellery.",
@@ -228,11 +198,6 @@ export const VENDOR_CATEGORIES = [
       "Makes custom wedding cards plus matching paper items.",
       "Pick them for one-of-a-kind cards designed around your wedding.",
     ]],
-    ["Blessed Days", IG("blesseddaysinvites"), "S", [
-      "South Bangalore studio for printed and phone invites; also does gift boxes and hampers.",
-      "Makes printed cards and phone invites, and also gift boxes.",
-      "South Bangalore team for cards, e-invites and hampers in one order.",
-    ]],
     ["Art by Rachana", IG("art.by.rachana"), "", [
       "Illustrated invites, couple portraits and save-the-dates.",
       "Hand-drawn invites and couple portraits.",
@@ -242,11 +207,6 @@ export const VENDOR_CATEGORIES = [
       "Bangalore maker of classic printed wedding cards, so you can order online.",
       "Order classic printed wedding cards online from this Bangalore maker.",
       "Works well for traditional printed cards in bulk.",
-    ]],
-    ["Invitations Redefined", IG("invitationsredefined"), "", [
-      "Phone-friendly invites such as e-invites, video invites and save-the-dates.",
-      "Makes e-invites and video invites to share on the phone.",
-      "Handy for invites you send on WhatsApp.",
     ]],
   ] },
   { key: "music", title: "DJs and Music", list: [
@@ -264,11 +224,6 @@ export const VENDOR_CATEGORIES = [
       "Long-time dance-music DJ and radio host; also a good fit for large parties.",
       "Well-known Bangalore DJ and radio host for big wedding parties.",
       "Pick him for a large crowd that wants Bollywood dance music.",
-    ]],
-    ["DJ TT", IG("djttindia"), "", [
-      "Long-time Bangalore DJ with hundreds of weddings and corporate events behind him.",
-      "Bangalore DJ who has played hundreds of weddings.",
-      "Seasoned DJ for weddings and receptions across the city.",
     ]],
   ] },
 ];
