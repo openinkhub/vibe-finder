@@ -9,6 +9,14 @@ import { Reveal } from "./fx/Reveal";
 import { TiltCard } from "./fx/TiltCard";
 import { shortCta } from "../lib/ctaLabel";
 
+// "Starting ₹8,000/person/session" → amount in large type, "/person/session" in small type.
+const splitPrice = (price = "") => {
+  const i = String(price).indexOf("/");
+  if (i < 0) return price;
+  return (<>{price.slice(0, i)}<span className="ml-0.5 text-sm sm:text-base font-medium align-baseline opacity-80">{price.slice(i)}</span></>);
+};
+
+
 const Pricing = () => {
   const [pricing, setPricing] = useState(fallback);
   useEffect(() => { api.get("/content/pricing").then((r) => { if (r.data?.length) setPricing(r.data); }).catch(() => {}); }, []);
@@ -28,7 +36,7 @@ const Pricing = () => {
               <Link to={pricingPath(p.title)} className="block h-full" data-testid={`pricing-card-${i}`}>
                 <TiltCard className={`h-full flex flex-col rounded-3xl p-6 sm:p-8 border transition-shadow duration-300 ${p.featured ? "bg-[#D6245F] border-[#E62E6B] text-white shadow-2xl shadow-[#E62E6B]/40" : "bg-white border-[#F1DCE3] hover:shadow-xl hover:shadow-[#E62E6B]/15"}`}>
                   {p.featured && <span className="absolute top-5 right-5 sm:top-6 sm:right-6 inline-flex items-center gap-1 bg-white text-[#C8215A] text-xs font-medium px-3 py-1.5 rounded-full"><Star size={12} className="fill-[#E62E6B]" /> Most booked</span>}
-                  <div className={`font-display text-3xl sm:text-4xl font-bold ${p.featured ? "text-white" : "text-[#C8215A]"}`} style={{ transform: "translateZ(30px)" }}>{p.price}</div>
+                  <div className={`font-display text-3xl sm:text-4xl font-bold ${p.featured ? "text-white" : "text-[#C8215A]"}`} style={{ transform: "translateZ(30px)" }}>{splitPrice(p.price)}</div>
                   <h3 className={`font-display text-xl font-semibold mt-4 ${p.featured ? "text-white" : "text-[#4A2530]"}`}>{p.title}</h3>
                   <p className={`mt-2 text-sm leading-relaxed flex-1 ${p.featured ? "text-white/90" : "text-[#5C4E52]"}`}>{p.desc}</p>
                   <span className={`mt-5 inline-flex items-center gap-1.5 text-sm font-medium group-hover:gap-2.5 transition-all ${p.featured ? "text-white" : "text-[#C8215A]"}`}>View details <ArrowUpRight size={15} /></span>

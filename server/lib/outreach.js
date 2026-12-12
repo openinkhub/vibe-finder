@@ -67,7 +67,7 @@ function render({ o, post, copy, hasPhoto }) {
         ${contact("&#9993;", "contact@rekhakrishnamurthy.com", "mailto:contact@rekhakrishnamurthy.com")}
         ${contact("&#127760;", "rekhakrishnamurthy.com", SITE)}
         ${contact("&#9675;", "@makeupbyrekhakrishnamurthy on Instagram", "https://www.instagram.com/makeupbyrekhakrishnamurthy/")}
-        ${contact("&#9906;", "1st Floor, 1314, 32nd Cross Rd, 1st Stage, Kumaraswamy Layout, Bengaluru 560078", "https://maps.google.com/?q=Rekha+Krishnamurthy+Makeup+Kumaraswamy+Layout")}
+        ${contact("&#9906;", "32nd Cross Rd, 1st Stage, Kumaraswamy Layout, Bengaluru 560078", "https://maps.google.com/?q=Rekha+Krishnamurthy+Makeup+Kumaraswamy+Layout")}
       </table>
     </td></tr></table>
   </td></tr>
@@ -87,7 +87,7 @@ function render({ o, post, copy, hasPhoto }) {
     "If you know couples who are looking for a bridal makeup artist, I'd be grateful for a referral or recommendation — and I'll happily do the same for you.", "",
     "Warm regards,", "Rekha Krishnamurthy", "Bridal Makeup Artist & Educator, Rekha Krishnamurthy Makeup & Academy",
     "+91 98454 80507 (call / WhatsApp) · contact@rekhakrishnamurthy.com · rekhakrishnamurthy.com · Instagram @makeupbyrekhakrishnamurthy",
-    "1st Floor, 1314, 32nd Cross Rd, 1st Stage, Kumaraswamy Layout, Bengaluru 560078",
+    "32nd Cross Rd, 1st Stage, Kumaraswamy Layout, Bengaluru 560078",
   ].join("\n");
   return { subject: `We featured ${o.vendor} on our bridal blog ${copy.emoji} — Rekha Krishnamurthy, Bridal Makeup Artist`, html, text };
 }
