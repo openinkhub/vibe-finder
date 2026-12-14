@@ -57,5 +57,33 @@
   },
   "Wedding Venues": {
     "use": "Banquet Halls & Wedding Venues"
+  },
+  "DJs and Music": {
+    "greeting": "Hello from Rekha Krishnamurthy Makeup & Academy!",
+    "paragraphs": [
+      "We are keen to connect with established wedding professionals in Bengaluru and explore opportunities to build a trusted referral network.",
+      "Rekha Krishnamurthy brings 14+ years of experience and over 500 brides in bridal makeup, covering weddings, receptions, engagements and destination celebrations.",
+      "We would love to explore mutual recommendations and opportunities to collaborate on wedding events, showcases and other industry initiatives.",
+      "We believe that good professional relationships can create valuable opportunities for everyone involved, while helping couples find the right people for their celebrations.",
+      "Would be great to connect!"
+    ],
+    "signoff": [
+      "PR & Partnerships Team",
+      "Rekha Krishnamurthy Makeup & Academy"
+    ]
+  },
+  "Wedding Décor": {
+    "greeting": "Hello from Rekha Krishnamurthy Makeup & Academy!",
+    "paragraphs": [
+      "We would love to connect with your team and explore opportunities to collaborate within Bengaluru’s wedding industry.",
+      "With 14+ years of experience and over 500 brides, Rekha Krishnamurthy has built her expertise in bridal makeup across traditional weddings, receptions and destination celebrations.",
+      "We see exciting possibilities in bringing our respective creative expertise together through styled bridal shoots, wedding showcases, collaborative projects and mutual referrals.",
+      "We believe the best collaborations happen when professionals share a common eye for quality and detail.",
+      "Would love to connect and explore working together!"
+    ],
+    "signoff": [
+      "PR & Partnerships Team",
+      "Rekha Krishnamurthy Makeup & Academy"
+    ]
   }
 }
