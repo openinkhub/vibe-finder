@@ -19,6 +19,12 @@ router.post("/mail/verify", requireAdmin, ah(async (_req, res) => {
 
 // Vendor partnership emails for guest posts.
 router.get("/outreach", requireAdmin, ah(async (_req, res) => res.json(await require("../lib/outreach").list())));
+router.get("/outreach/overview", requireAdmin, ah(async (_req, res) => res.json(await require("../lib/outreach").overview())));
+router.put("/outreach/:slug/dm", requireAdmin, ah(async (req, res) => {
+  const b = req.body || {};
+  try { res.json(await require("../lib/outreach").markDm(String(req.params.slug), { sent: typeof b.sent === "boolean" ? b.sent : undefined, message: typeof b.message === "string" ? b.message : undefined })); }
+  catch (e) { throw new HttpError(422, e.message); }
+}));
 router.get("/outreach/preview/:slug", requireAdmin, ah(async (req, res) => {
   try { const { msg } = await require("../lib/outreach").build(req.params.slug); res.type("html").send(msg.html.replace(/cid:rk-logo/g, "/logo.png")); }
   catch (e) { throw new HttpError(404, e.message); }

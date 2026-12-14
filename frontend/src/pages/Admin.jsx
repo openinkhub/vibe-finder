@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { LogOut, RefreshCw, Phone, Mail, Calendar, Sparkles, Trash2, Loader2, Lock, ArrowLeft, Bell, BellRing, Mic, Inbox, IndianRupee, Images, Scissors, CalendarDays, MessageCircle, Image as ImageIcon, GraduationCap, BookOpen, CheckCircle2, XCircle, Newspaper, SearchCheck } from "lucide-react";
+import { LogOut, RefreshCw, Phone, Mail, Calendar, Sparkles, Trash2, Loader2, Lock, ArrowLeft, Bell, BellRing, Mic, Inbox, IndianRupee, Images, Scissors, CalendarDays, MessageCircle, Image as ImageIcon, GraduationCap, BookOpen, CheckCircle2, XCircle, Newspaper, SearchCheck, Handshake } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { api, errorText, TOKEN_KEY, imgUrl } from "../lib/api";
@@ -12,6 +12,7 @@ import { BatchesEditor } from "./admin/BatchesEditor";
 import { BlogEditor } from "./admin/BlogEditor";
 import { SeoPanel } from "./admin/SeoPanel";
 import { EmailSettings } from "./admin/EmailSettings";
+import { VendorOutreach } from "./admin/VendorOutreach";
 import { COURSE_SERVICES } from "../lib/pages";
 import { brand } from "../mock/mock";
 import { pushBlocker, pushStatus, enablePush, disablePush, testPush, applyAdminManifest, isIOS } from "../lib/push";
@@ -169,6 +170,11 @@ export default function Admin() {
   // Push alerts (phones and browsers, even with the admin page closed).
   useEffect(() => applyAdminManifest(), []);
   useEffect(() => { if (user) pushStatus().then(setNotify); }, [user]);
+  const [outreachDue, setOutreachDue] = useState(0);
+  useEffect(() => {
+    if (!user) return;
+    api.get("/outreach/overview").then((r) => setOutreachDue(r.data.vendors.filter((v) => (v.channel !== "Email" && v.status === "due") || v.status === "failed" || v.status === "missed").length)).catch(() => {});
+  }, [user, tab]);
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     const onMsg = (e) => { if (e.data?.type === "refresh") refresh(); };
@@ -275,6 +281,7 @@ export default function Admin() {
             ["heroes", "Page heroes", ImageIcon, 0],
             ["batches", "Batches", BookOpen, 0],
             ["blog", "Blog", Newspaper, 0],
+            ["outreach", "Vendor outreach", Handshake, outreachDue],
             ["seo", "SEO", SearchCheck, 0],
             ["email", "Email", Mail, 0],
           ].map(([k, label, Icon, badge]) => (
@@ -291,6 +298,7 @@ export default function Admin() {
         {tab === "heroes" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Editable content</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Page hero images</h1><HeroImagesEditor /></>)}
         {tab === "batches" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Academy</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Next batch dates</h1><BatchesEditor /></>)}
         {tab === "blog" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Editable content</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Blog posts</h1><BlogEditor /></>)}
+        {tab === "outreach" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Guest post partners</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Vendor outreach</h1><VendorOutreach /></>)}
         {tab === "email" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Settings</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">Email (Hostinger)</h1><EmailSettings /></>)}
         {tab === "seo" && (<><span className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#C8215A]">Search & AI visibility</span><h1 className="font-display text-4xl sm:text-5xl text-[#4A2530] mt-3 mb-8">SEO</h1><SeoPanel /></>)}
 
