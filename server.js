@@ -231,9 +231,15 @@ async function initDatabase() {
   }
   await blog.getOrCreateApiKey();
   await migrateMovedPages(db).catch((e) => console.error("Moved-page migration failed:", e.message));
-  scheduleSpeedTests(db);
-  require("./server/lib/seo/indexnow").schedule();
-  require("./server/lib/guestSchedule").schedule();
+  // BACKGROUND_JOBS=off keeps a second copy of the site (e.g. during a hosting move, sharing
+  // this database) from also sending vendor emails, IndexNow pings and speed tests.
+  if (String(process.env.BACKGROUND_JOBS).toLowerCase() === "off") {
+    console.log("Background jobs are off (BACKGROUND_JOBS=off)");
+  } else {
+    scheduleSpeedTests(db);
+    require("./server/lib/seo/indexnow").schedule();
+    require("./server/lib/guestSchedule").schedule();
+  }
   // Build every page's HTML once in the background, so the first visitors after a deploy
   // don't wait for it.
   setTimeout(async () => {
