@@ -26,7 +26,7 @@
     "multer": "^2.0.2",
     "nodemailer": "^6.10.1",
     "pdfkit": "^0.15.2",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "sharp": "^0.35.5",
     "turndown": "^7.2.5",
     "web-push": "^3.6.7"
