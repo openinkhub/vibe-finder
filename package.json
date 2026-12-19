@@ -24,11 +24,15 @@
     "marked": "^14.1.4",
     "mongodb": "^7.9.1",
     "multer": "^2.0.2",
-    "nodemailer": "^6.10.1",
+    "nodemailer": "^10.6.8",
     "pdfkit": "^0.15.2",
     "sanitize-html": "^2.19.0",
     "sharp": "^0.35.5",
     "turndown": "^7.2.5",
     "web-push": "^3.6.7"
+  },
+  "overrides": {
+    "undici": "^7.30.5",
+    "css-what": "^8.1.0"
   }
 }
