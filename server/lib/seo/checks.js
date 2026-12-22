@@ -90,6 +90,22 @@ const CHECKS = [
     if (!i.ctx.robotsAllows(i.path)) return fail("blocked", "Blocked by robots.txt", "Remove the Disallow rule");
     return pass("index");
   }),
+  // Google's own answer from Search Console URL Inspection (refreshed weekly in SEO → Indexing).
+  C("google_index", "Google index status", "seo", 4, false, (i) => {
+    const g = i.indexStatus;
+    if (i.noindex) return na("Page is set to noindex, so Google isn't asked to index it");
+    if (!g) return na(i.ctx.indexConnected ? "Not inspected yet — run a check in SEO → Indexing" : "Connect Google Search Console to see Google's index status");
+    if (g.error && !g.status) return na(`Couldn't inspect: ${g.error}`);
+    const when = g.last_crawl ? `, last crawled ${String(g.last_crawl).slice(0, 10)}` : "";
+    const canon = g.google_canonical && g.user_canonical && g.google_canonical.replace(/\/$/, "") !== g.user_canonical.replace(/\/$/, "");
+    if (g.status === "indexed") return canon
+      ? warn("Indexed", `Indexed, but Google picked a different canonical: ${g.google_canonical}`, "Check that this page's canonical and internal links point to the same address")
+      : pass("Indexed", `${g.coverage || "Indexed"}${when}`);
+    if (g.status === "pending") return warn(g.coverage || "Not indexed yet", `Google knows this page but hasn't indexed it yet${when}`, "Add internal links to it from strong pages, make the content clearly unique, then request indexing in Search Console");
+    if (g.status === "unknown") return warn("Unknown to Google", "Google hasn't found this page yet", "Link to it from the menu or a related page; the sitemap and IndexNow pings help Google find it");
+    if (g.status === "duplicate") return warn(g.coverage || "Duplicate", `Google treats this page as a duplicate${g.google_canonical ? ` of ${g.google_canonical}` : ""}`, "Make the content distinct or point the canonical at the main version");
+    return fail(g.coverage || "Not indexed", `Google can't index this page: ${g.coverage || g.fetch || "problem reported"}`, "Fix the reported problem (robots, redirect, 404 or server error), then request indexing in Search Console");
+  }),
   C("authority", "Authority signal", "content", 2, false, (i) => {
     const s = i.links.external.filter((l) => /\.(gov|edu|org|ac)(\.|\/|$)|wikipedia|who\.int|nih\.gov|aad\.org|mayoclinic|healthline/i.test(l.href)).length;
     return s ? pass(`${s} authoritative source(s)`) : warn("0", "No links to authoritative sources", "Cite 1–2 trusted sources (e.g. dermatology bodies) where you make factual claims");
@@ -394,7 +410,7 @@ const KPI = {
   anchor_text: "KPI-050", crawl_depth: "KPI-054", breadcrumb_schema: "KPI-055", outbound_links: "KPI-056", broken_links: "KPI-058",
   hero_image: "KPI-061, KPI-063", viewport_images: "KPI-064, KPI-066, KPI-067", schema: "KPI-073", jsonld_valid: "KPI-074", schema_consistency: "KPI-076",
   organization_schema: "KPI-078", author_schema: "KPI-079", article_schema: "KPI-080", faq_schema_validation: "KPI-086", crawling: "KPI-089",
-  robots_txt: "KPI-091", indexing: "KPI-094", sitemap: "KPI-095", js_errors: "KPI-101", redirects: "KPI-103", not_found: "KPI-104",
+  robots_txt: "KPI-091", indexing: "KPI-094", google_index: "KPI-094", sitemap: "KPI-095", js_errors: "KPI-101", redirects: "KPI-103", not_found: "KPI-104",
   lcp: "KPI-115", inp: "KPI-116", cls: "KPI-117", ttfb: "KPI-118", fcp: "KPI-119", llms_txt: "KPI-186", authority: "KPI-204", trust: "KPI-205",
   follow: "KPI-206", llms: "KPI-207", word_complexity: "KPI-208", passive_voice: "KPI-209", consecutive_sentences: "KPI-210",
   subheading_distribution: "KPI-211", flesch: "KPI-212", text_image_ratio: "KPI-213", custom_schema: "KPI-214", page_speed: "KPI-216", css_errors: "KPI-217",

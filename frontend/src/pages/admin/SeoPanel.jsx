@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw, Search, X, CheckCircle2, AlertTriangle, XCircle, MinusCircle, Wand2, Undo2, Save, Plus, Trash2, ExternalLink, ArrowRightLeft, FileWarning, Gauge, Settings2, KeyRound, ListChecks } from "lucide-react";
+import { Loader2, RefreshCw, Search, X, CheckCircle2, AlertTriangle, XCircle, MinusCircle, Wand2, Undo2, Save, Plus, Trash2, ExternalLink, ArrowRightLeft, FileWarning, Gauge, Settings2, KeyRound, ListChecks, SearchCheck, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 
 // The site root is the home page; show it by name so it does not look empty.
@@ -702,6 +702,210 @@ const Keywords = () => {
 };
 
 // ── Report for a single blog post, opened from the Blog list ──
+// ── Google index status (Search Console URL Inspection) ──
+const IDX_LABEL = {
+  indexed: ["Indexed", "bg-[#E6F4EC] text-[#1c7a45]"],
+  pending: ["Not indexed yet", "bg-[#FFF3D6] text-[#8a5a00]"],
+  unknown: ["Unknown to Google", "bg-[#FFF3D6] text-[#8a5a00]"],
+  duplicate: ["Duplicate", "bg-[#FFF3D6] text-[#8a5a00]"],
+  problem: ["Problem", "bg-[#FDE7E7] text-[#B42318]"],
+  error: ["Couldn't check", "bg-[#F4F1EA] text-[#5C4E52]"],
+};
+const idxKey = (r) => r.status || (r.error ? "error" : "pending");
+const IndexingTab = () => {
+  const [st, setSt] = useState(null);
+  const [filter, setFilter] = useState("issues");
+  const [busy, setBusy] = useState("");
+  const load = useCallback(() => api.get("/seo/index-status").then(({ data }) => setSt(data)).catch((e) => toast.error(errorText(e))), []);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (!st || !st.running) return undefined; const t = setInterval(load, 4000); return () => clearInterval(t); }, [st, load]);
+  const runAll = async () => {
+    setBusy("all");
+    try { const { data } = await api.post("/seo/index-status/run"); setSt(data); toast.success("Checking every page with Google — this takes a few minutes"); }
+    catch (e) { toast.error(errorText(e)); } finally { setBusy(""); }
+  };
+  const recheck = async (path) => {
+    setBusy(path);
+    try { await api.post("/seo/index-status/inspect", { path }); await load(); toast.success("Checked with Google"); }
+    catch (e) { toast.error(errorText(e)); } finally { setBusy(""); }
+  };
+  if (!st) return <div className="flex items-center gap-2 text-sm text-[#8B7F82]"><Loader2 size={16} className="animate-spin" /> Loading…</div>;
+  if (!st.connected) return (
+    <div className={`${card} p-5`}>
+      <h3 className="font-display text-xl text-[#4A2530]">Google index status</h3>
+      <p className="text-sm text-[#5C4E52] mt-2 max-w-2xl">Shows whether Google has actually indexed each page, and why not if it hasn't. It uses the Google Search Console connection: add the service account key under <b>Keywords → Google Search Console</b> first.</p>
+    </div>
+  );
+  const rows = st.pages || [];
+  const c = st.counts || {};
+  const shown = rows.filter((r) => filter === "all" || (filter === "issues" ? idxKey(r) !== "indexed" : idxKey(r) === filter));
+  const notIndexed = rows.length - (c.indexed || 0);
+  return (
+    <div className="space-y-5">
+      <div className={`${card} p-5`} data-testid="seo-index">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-2xl">
+            <h3 className="font-display text-xl text-[#4A2530]">Google index status</h3>
+            <p className="text-sm text-[#5C4E52] mt-1">Google's own answer for every page in the sitemap: indexed or not, why, when it last crawled the page and which address it treats as the main one. Checks run by themselves once a week; Google allows about 2,000 a day.</p>
+            <p className="text-xs text-[#6E6266] mt-2">
+              {st.running ? `Checking ${st.done} of ${st.total} pages…` : st.last_run ? `Last full check ${new Date(st.last_run.at).toLocaleString()} · ${st.last_run.checked} pages` : "Not checked yet"}
+            </p>
+            {st.error && <p className="text-sm text-[#C81F57] mt-2">{st.error}</p>}
+          </div>
+          <button onClick={runAll} disabled={!!busy || st.running} className={btnPrimary} data-testid="seo-index-run">
+            {st.running || busy === "all" ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} {st.running ? "Checking…" : "Check all pages now"}
+          </button>
+        </div>
+        {rows.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <span className="px-3 py-1.5 rounded-full bg-[#E6F4EC] text-[#1c7a45] font-medium">{c.indexed || 0} indexed</span>
+            <span className={`px-3 py-1.5 rounded-full font-medium ${notIndexed ? "bg-[#FFF3D6] text-[#8a5a00]" : "bg-[#F4F1EA] text-[#5C4E52]"}`}>{notIndexed} not indexed</span>
+            <span className="px-3 py-1.5 rounded-full bg-white border border-[#F1DCE3] text-[#5C4E52]">{rows.length} pages checked</span>
+          </div>
+        )}
+      </div>
+      {rows.length > 0 && (
+        <div className={`${card} p-5`}>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {[["issues", `Not indexed (${notIndexed})`], ["indexed", `Indexed (${c.indexed || 0})`], ...["pending", "unknown", "duplicate", "problem", "error"].filter((k) => c[k]).map((k) => [k, `${IDX_LABEL[k][0]} (${c[k]})`]), ["all", "All"]].map(([k, label]) => (
+              <button key={k} onClick={() => setFilter(k)} className={`px-3 py-1.5 rounded-full text-xs font-medium border ${filter === k ? "bg-[#4A2530] border-[#4A2530] text-white" : "bg-white border-[#F1DCE3] text-[#4A2530]"}`}>{label}</button>
+            ))}
+          </div>
+          {shown.length === 0 ? <p className="text-sm text-[#8B7F82]">{filter === "issues" ? "Every checked page is indexed by Google." : "No pages here."}</p> : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-xs text-[#8B7F82] border-b border-[#F6E9EE]"><th className="py-2 pr-3 font-medium">Page</th><th className="py-2 pr-3 font-medium">Status</th><th className="py-2 pr-3 font-medium">Google says</th><th className="py-2 pr-3 font-medium">Last crawl</th><th className="py-2 font-medium" /></tr></thead>
+                <tbody>
+                  {shown.map((r) => {
+                    const [label, cls] = IDX_LABEL[idxKey(r)] || IDX_LABEL.pending;
+                    const canonDiff = r.google_canonical && r.user_canonical && r.google_canonical.replace(/\/$/, "") !== r.user_canonical.replace(/\/$/, "");
+                    return (
+                      <tr key={r.path} className="border-b border-[#FBF2F5] align-top">
+                        <td className="py-2.5 pr-3 text-[#4A2530] break-all">{pageLabel(r.path)}</td>
+                        <td className="py-2.5 pr-3"><span className={`text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap ${cls}`}>{label}</span></td>
+                        <td className="py-2.5 pr-3 text-[#5C4E52]">{r.coverage || r.error || "–"}{canonDiff && <div className="text-xs text-[#8a5a00] mt-1 break-all">Google's main version: {r.google_canonical}</div>}</td>
+                        <td className="py-2.5 pr-3 text-[#6E6266] whitespace-nowrap">{r.last_crawl ? new Date(r.last_crawl).toLocaleDateString() : "–"}</td>
+                        <td className="py-2.5 whitespace-nowrap text-right">
+                          {r.link && <a href={r.link} target="_blank" rel="noopener noreferrer" className="text-xs underline text-[#4A2530] mr-3">Search Console</a>}
+                          <button onClick={() => recheck(r.path)} disabled={!!busy || st.running} className="text-xs underline text-[#C8215A] disabled:opacity-50">{busy === r.path ? "Checking…" : "Re-check"}</button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-xs text-[#8B7F82] mt-4">"Not indexed yet" usually means Google found the page but hasn't added it — common for new posts. Internal links from strong pages and "Request indexing" in Search Console speed it up.</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ── Website traffic (Google Analytics 4) ──
+const fmtK = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(Math.round(n)));
+const fmtDur = (s) => { const m = Math.floor(s / 60), x = Math.round(s % 60); return m ? `${m}m ${x}s` : `${x}s`; };
+const Delta = ({ c }) => (c === null || c === undefined ? <span className="text-xs text-[#8B7F82]">no earlier data</span> : <span className={`text-xs font-semibold ${c > 0 ? "text-[#1c7a45]" : c < 0 ? "text-[#C81F57]" : "text-[#8B7F82]"}`}>{c > 0 ? "▲" : c < 0 ? "▼" : ""} {Math.abs(c)}% vs previous</span>);
+const Bars = ({ items, label, value, fmt = fmtK }) => {
+  const max = Math.max(1, ...items.map(value));
+  return (
+    <div className="space-y-2">
+      {items.map((it, i) => (
+        <div key={i} className="text-sm">
+          <div className="flex justify-between gap-3"><span className="text-[#4A2530] truncate">{label(it)}</span><span className="text-[#5C4E52] tabular-nums">{fmt(value(it))}</span></div>
+          <div className="h-1.5 rounded-full bg-[#F6E9EE] mt-1"><div className="h-1.5 rounded-full bg-[#D6245F]" style={{ width: `${(value(it) / max) * 100}%` }} /></div>
+        </div>
+      ))}
+    </div>
+  );
+};
+const TrafficTab = () => {
+  const [d, setD] = useState(null);
+  const [days, setDays] = useState(28);
+  const [prop, setProp] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = useCallback((refresh) => { setBusy(true); return api.get("/seo/traffic", { params: { days, ...(refresh ? { refresh: 1 } : {}) } }).then(({ data }) => setD(data)).catch((e) => toast.error(errorText(e))).finally(() => setBusy(false)); }, [days]);
+  useEffect(() => { load(false); }, [load]);
+  const saveProp = async () => {
+    setBusy(true);
+    try { const { data } = await api.put("/seo/traffic/property", { property: prop }); setD(data); setProp(""); if (data.error) toast.error(data.error); else toast.success("Google Analytics connected"); }
+    catch (e) { toast.error(errorText(e)); } finally { setBusy(false); }
+  };
+  if (!d) return <div className="flex items-center gap-2 text-sm text-[#8B7F82]"><Loader2 size={16} className="animate-spin" /> Loading traffic…</div>;
+  if (!d.connected) return (
+    <div className={`${card} p-5`}><h3 className="font-display text-xl text-[#4A2530]">Website traffic</h3><p className="text-sm text-[#5C4E52] mt-2 max-w-2xl">Traffic comes from Google Analytics through the same Google service account as Search Console. Add that key under <b>Keywords → Google Search Console</b> first.</p></div>
+  );
+  const setup = (
+    <div className={`${card} p-5`} data-testid="seo-traffic-setup">
+      <h3 className="font-display text-xl text-[#4A2530]">{d.property ? "Google Analytics property" : "Connect Google Analytics"}</h3>
+      {!d.property && (
+        <ol className="text-sm text-[#5C4E52] mt-3 list-decimal pl-5 space-y-1 max-w-2xl">
+          <li>In <b>Google Cloud Console</b> (same project as the Search Console key), enable <b>Google Analytics Data API</b>.</li>
+          <li>In <b>Google Analytics → Admin → Property access management</b>, add <span className="font-mono break-all">{d.email}</span> with the <b>Viewer</b> role.</li>
+          <li>In <b>Admin → Property details</b>, copy the <b>Property ID</b> (a number, not the G-… ID) and paste it below.</li>
+        </ol>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input value={prop} onChange={(e) => setProp(e.target.value)} placeholder={d.property ? `Property ${d.property}` : "GA4 property ID, e.g. 412345678"} inputMode="numeric" className={`${fieldCls} w-64`} data-testid="seo-traffic-property" />
+        <button onClick={saveProp} disabled={!prop || busy} className={btnPrimary}>{busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save</button>
+      </div>
+    </div>
+  );
+  if (!d.property) return setup;
+  const t = d.totals || {};
+  const tiles = t.activeUsers ? [
+    ["Visitors", fmtK(t.activeUsers.value), t.activeUsers.change],
+    ["New visitors", fmtK(t.newUsers.value), t.newUsers.change],
+    ["Visits (sessions)", fmtK(t.sessions.value), t.sessions.change],
+    ["Page views", fmtK(t.screenPageViews.value), t.screenPageViews.change],
+    ["Enquiries", String(t.enquiries.value), t.enquiries.change],
+    ["Booking clicks", String(t.booking_clicks.value), t.booking_clicks.change],
+    ["Enquiry rate", `${t.conversion_rate.value}%`, null, "of visits send an enquiry"],
+    ["Engaged visits", `${Math.round(t.engagementRate.value * 100)}%`, t.engagementRate.change],
+    ["Avg. visit length", fmtDur(t.averageSessionDuration.value), t.averageSessionDuration.change],
+  ] : [];
+  const maxDay = Math.max(1, ...(d.daily || []).map((x) => x.sessions));
+  return (
+    <div className="space-y-5" data-testid="seo-traffic">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">{[7, 28, 90].map((n) => <button key={n} onClick={() => setDays(n)} className={`px-3.5 py-2 rounded-full text-xs font-medium border ${days === n ? "bg-[#4A2530] border-[#4A2530] text-white" : "bg-white border-[#F1DCE3] text-[#4A2530]"}`}>Last {n} days</button>)}</div>
+        <div className="flex items-center gap-3 text-xs text-[#6E6266]">
+          {d.fetched_at && <span>Updated {new Date(d.fetched_at).toLocaleTimeString()}</span>}
+          <button onClick={() => load(true)} disabled={busy} className={btnGhost}>{busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Refresh</button>
+        </div>
+      </div>
+      {d.error && <div className={`${card} p-5 text-sm text-[#C81F57]`}>{d.error}</div>}
+      {tiles.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {tiles.map(([label, value, ch, note]) => (
+            <div key={label} className={`${card} p-4`}><p className="text-xs text-[#8B7F82]">{label}</p><p className="font-display text-3xl text-[#4A2530] mt-1">{value}</p><div className="mt-1">{note ? <span className="text-xs text-[#8B7F82]">{note}</span> : <Delta c={ch} />}</div></div>
+          ))}
+        </div>
+      )}
+      {(d.daily || []).length > 0 && (
+        <div className={`${card} p-5`}>
+          <h3 className="font-display text-lg text-[#4A2530] mb-3">Visits per day</h3>
+          <div className="flex items-end gap-[3px] h-32">
+            {d.daily.map((x) => <div key={x.date} title={`${x.date}: ${x.sessions} visits`} className="flex-1 min-w-0 rounded-t bg-[#D6245F] hover:bg-[#4A2530]" style={{ height: `${Math.max(2, (x.sessions / maxDay) * 100)}%` }} />)}
+          </div>
+          <div className="flex justify-between text-xs text-[#8B7F82] mt-2"><span>{d.daily[0].date}</span><span>{d.daily[d.daily.length - 1].date}</span></div>
+        </div>
+      )}
+      <div className="grid lg:grid-cols-2 gap-5">
+        {(d.pages || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Top pages</h3><Bars items={d.pages.slice(0, 10)} label={(x) => pageLabel(x.pagePath)} value={(x) => x.screenPageViews} /></div>}
+        {(d.channels || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Where visitors come from</h3><Bars items={d.channels} label={(x) => x.sessionDefaultChannelGroup} value={(x) => x.sessions} /></div>}
+        {(d.lead_pages || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Pages that bring enquiries</h3><Bars items={d.lead_pages} label={(x) => pageLabel(x.pagePath)} value={(x) => x.eventCount} /></div>}
+        {(d.sources || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Top sources</h3><Bars items={d.sources} label={(x) => `${x.sessionSource} / ${x.sessionMedium}`} value={(x) => x.sessions} /></div>}
+        {(d.devices || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Devices</h3><Bars items={d.devices} label={(x) => x.deviceCategory} value={(x) => x.sessions} /></div>}
+        {(d.cities || []).length > 0 && <div className={`${card} p-5`}><h3 className="font-display text-lg text-[#4A2530] mb-3">Top cities</h3><Bars items={d.cities} label={(x) => x.city} value={(x) => x.activeUsers} /></div>}
+      </div>
+      <p className="text-xs text-[#8B7F82]">From Google Analytics 4. Visitors who decline cookies are only partly counted, so real numbers can be higher. Enquiries are enquiry-form submissions; booking clicks are taps on Book / Consult buttons.</p>
+      {setup}
+    </div>
+  );
+};
+
 export const useSeoReport = () => {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -721,6 +925,8 @@ const SUBTABS = [
   ["redirects", "Redirects", ArrowRightLeft],
   ["404", "404 log", FileWarning],
   ["keywords", "Keywords", KeyRound],
+  ["indexing", "Indexing", SearchCheck],
+  ["traffic", "Traffic", BarChart3],
 ];
 
 export const SeoPanel = () => {
@@ -741,6 +947,8 @@ export const SeoPanel = () => {
       {sub === "redirects" && <Redirects prefill={prefill} clearPrefill={clearPrefill} />}
       {sub === "404" && <NotFoundLog onRedirect={(p) => { setPrefill(p); setSub("redirects"); }} />}
       {sub === "keywords" && <Keywords />}
+      {sub === "indexing" && <IndexingTab />}
+      {sub === "traffic" && <TrafficTab />}
     </div>
   );
 };

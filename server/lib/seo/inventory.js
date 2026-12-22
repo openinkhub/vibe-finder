@@ -138,6 +138,8 @@ async function buildFresh() {
     .filter(({ path: p }) => p && !BOT.test(p) && !site.isProbe(p) && !site.isOldAsset(p) && !redirects[site.normPath(p)] && !site.patternRedirect(p) && !livePaths.has(site.normPath(p).toLowerCase()) && !site.closestPage(p) && !allSlugs.has(String(p).replace(/^\/blog\//, "")) && !fileExists(p)).length;
   const vitals = await site.vitalsByPath().catch(() => ({}));
   const lab = await require("./psi").labByPath().catch(() => ({}));
+  const indexStatus = await require("./indexStatus").byPath().catch(() => ({}));
+  const indexConnected = !!(await require("./gsc").getAccount().catch(() => null));
   const jsErr = await db.collection("js_errors").find({}).toArray().catch(() => []);
   const jsByPath = {};
   // "Loading chunk … failed" after a deploy is now retried and then fixed by a reload
@@ -183,6 +185,7 @@ async function buildFresh() {
     it.brokenLinks = [...new Set(it.contentLinks.internal.map((l) => site.normPath(l.href.split(/[?#]/)[0])).filter((h) => h && !known.has(h) && !STATIC_OK.test(h)))];
     it.vitals = vitals[it.path];
     it.lab = lab[it.path];
+    it.indexStatus = indexStatus[it.path] || null;
     it.jsErrors = jsByPath[it.path] || 0;
   }
 
@@ -194,7 +197,7 @@ async function buildFresh() {
     dupAlts: count(items.filter((i) => i.images[0] && i.images[0].alt).map((i) => i.images[0].alt.toLowerCase())),
     byKeyphrase: items.reduce((m, i) => { const k = T.normKp(i.keyphrase); if (k) (m[k] = m[k] || []).push(i.path); return m; }, {}),
     robots, robotsAllows, llms, llmsHas: (p) => llms.includes(`${R.SITE_URL}${p === "/" ? "" : p})`) || llms.includes(`${R.SITE_URL}${p})`),
-    notFoundTotal,
+    notFoundTotal, indexConnected,
     entities: settings.entities,
     hasOrgSchema: items.some((i) => i.schemaTypes.includes("Organization")),
     hasContact: true,

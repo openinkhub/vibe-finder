@@ -91,6 +91,25 @@ router.put("/seo/gsc/site", requireAdmin, ah(async (req, res) => { await GSC.set
 router.post("/seo/gsc/sync", requireAdmin, ah(async (_req, res) => res.json(await GSC.sync(await trackedKeywords()))));
 GSC.schedule(trackedKeywords);
 
+// ── Google index status (Search Console URL Inspection) ──
+const IDX = require("../lib/seo/indexStatus");
+router.get("/seo/index-status", requireAdmin, ah(async (_req, res) => res.json(await IDX.status())));
+router.post("/seo/index-status/run", requireAdmin, ah(async (_req, res) => {
+  try { res.json(await IDX.runAll()); } catch (e) { throw new HttpError(422, e.message); }
+}));
+router.post("/seo/index-status/inspect", requireAdmin, ah(async (req, res) => {
+  try { res.json(await IDX.inspectOne(String((req.body && req.body.path) || ""))); } catch (e) { throw new HttpError(422, e.message); }
+}));
+IDX.schedule();
+
+// ── Website traffic (Google Analytics 4 Data API, same service account) ──
+const GA = require("../lib/seo/analytics");
+router.get("/seo/traffic", requireAdmin, ah(async (req, res) => res.json(await GA.summary(req.query.days, { refresh: req.query.refresh === "1" }))));
+router.put("/seo/traffic/property", requireAdmin, ah(async (req, res) => {
+  try { await GA.setProperty(req.body && req.body.property); } catch (e) { throw new HttpError(422, e.message); }
+  res.json(await GA.summary(28, { refresh: true }));
+}));
+
 // Log a position for a term on a date (pos null = not in the top 100).
 router.post("/seo/keywords/rank", requireAdmin, ah(async (req, res) => {
   const b = req.body || {};

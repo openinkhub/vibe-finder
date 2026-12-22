@@ -46,13 +46,23 @@ async function setAccount(text) {
   return j.client_email;
 }
 
+// One access token per scope (Search Console and Analytics use the same service account key).
 let tokenCache = null;
-async function token(acc) {
-  if (tokenCache && tokenCache.email === acc.client_email && tokenCache.exp > Date.now() + 60000) return tokenCache.value;
+const tokens = {};
+const pending = {};
+// Requests made at the same moment share one token request.
+function token(acc, scope = SCOPE) {
+  const c = tokens[scope];
+  if (tokenCache && c && c.email === acc.client_email && c.exp > Date.now() + 60000) return Promise.resolve(c.value);
+  const k = `${acc.client_email} ${scope}`;
+  if (!pending[k]) pending[k] = fetchToken(acc, scope).finally(() => { delete pending[k]; });
+  return pending[k];
+}
+async function fetchToken(acc, scope) {
   const now = Math.floor(Date.now() / 1000);
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const head = b64({ alg: "RS256", typ: "JWT", kid: acc.private_key_id || undefined });
-  const body = b64({ iss: acc.client_email, scope: SCOPE, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 });
+  const body = b64({ iss: acc.client_email, scope, aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 });
   const sig = crypto.createSign("RSA-SHA256").update(`${head}.${body}`).sign(acc.private_key).toString("base64url");
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -60,8 +70,9 @@ async function token(acc) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new Error(`Google refused the key: ${j.error_description || j.error || r.status}`);
-  tokenCache = { email: acc.client_email, value: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
-  return tokenCache.value;
+  tokenCache = true;
+  tokens[scope] = { email: acc.client_email, value: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  return j.access_token;
 }
 
 async function call(acc, path, body) {
@@ -194,4 +205,4 @@ function schedule(getKeywords) {
   setInterval(tick, 24 * 60 * 60 * 1000).unref();
 }
 
-module.exports = { setAccount, setProperty, sync, status, summary, schedule, SOURCE };
+module.exports = { setAccount, setProperty, sync, status, summary, schedule, SOURCE, getAccount, token, sites, property, getSetting, putSetting };
